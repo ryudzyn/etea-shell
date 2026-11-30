@@ -48,7 +48,7 @@ Column {
                 id: cells
                 readonly property var reading: parent.modelData
                 readonly property real gap: Theme.skin === "rover" ? 3 : 2
-                readonly property real cellH: root.sky * (Theme.skin === "rover" ? 0.0058 : 0.0065)
+                readonly property real cellH: root.sky * 0.0065 // однакова висота в усіх світах
                 visible: Theme.skin !== "ice"
                 width: parent.width
                 height: cellH
@@ -78,21 +78,27 @@ Column {
             }
 
             // Лід: суцільна тонка шкала замість поділок
-            Rectangle {
+            Item {
                 visible: Theme.skin === "ice"
                 width: parent.width
-                height: root.sky * 0.0046
-                radius: height / 2
-                color: Qt.rgba(0.88, 0.94, 1, 0.12)
+                height: root.sky * 0.0065
 
                 Rectangle {
-                    width: parent.width * Math.max(0, Math.min(1, cells.reading.part))
-                    height: parent.height
-                    radius: parent.radius
-                    gradient: Gradient {
-                        orientation: Gradient.Horizontal
-                        GradientStop { position: 0; color: "#dfefff" }
-                        GradientStop { position: 1; color: "#ffffff" }
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: parent.width
+                    height: root.sky * 0.0046
+                    radius: height / 2
+                    color: Qt.rgba(0.88, 0.94, 1, 0.12)
+
+                    Rectangle {
+                        width: parent.width * Math.max(0, Math.min(1, cells.reading.part))
+                        height: parent.height
+                        radius: parent.radius
+                        gradient: Gradient {
+                            orientation: Gradient.Horizontal
+                            GradientStop { position: 0; color: "#dfefff" }
+                            GradientStop { position: 1; color: "#ffffff" }
+                        }
                     }
                 }
             }

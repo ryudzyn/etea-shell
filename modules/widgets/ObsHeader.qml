@@ -33,9 +33,21 @@ Column {
     width: parent.width
     spacing: sky * 0.006
 
+    // Позивний є в кожного світу -- тож годинник і довідка однакової висоти на всіх столах
     Text {
-        visible: root.badge && (root.skin === "rover" && Theme.pageBody === "mars" || root.skin === "shield" || root.skin === "map")
-        text: root.skin === "shield" ? "▲ ТЕПЛОЗАХИСТ OK" : root.skin === "map" ? "48.16° N · 24.50° E" : "SOL " + root.sol + " · ROVER LINK OK"
+        visible: root.badge && root.skin !== ""
+        text: ({
+            sun: "КОРОНА · 1.5 МЛН °C",
+            shield: "▲ ТЕПЛОЗАХИСТ OK",
+            haze: "ТИСК 92 БАР · SO₂",
+            map: "48.16° N · 24.50° E",
+            rover: "SOL " + root.sol + " · ROVER LINK OK",
+            ice: "ЛІД 15–25 КМ · ОКЕАН",
+            geyser: "ГЕЙЗЕРИ АКТИВНІ",
+            shards: "УРВИЩЕ ВЕРОНА · 20 КМ",
+            nitrogen: "N₂ СТРУМЕНІ · 8 КМ",
+            grid: "ПОЯС · 2.77 А.О."
+        })[root.skin] ?? ""
         color: root.accent
         font.family: Theme.font
         font.pixelSize: root.sky * 0.0102
@@ -89,12 +101,13 @@ Column {
 
     Item {
         width: parent.width
-        height: root.skin === "sun" ? 2 : 1
+        height: 2 // однакова для всіх світів, щоб віджети не стрибали при перемиканні столів
 
         // Звичайна тонка лінія
         Rectangle {
             visible: root.skin === ""
-            anchors.fill: parent
+            width: parent.width
+            height: 1
             color: Qt.alpha(Theme.skyInk, 0.28)
         }
 
