@@ -152,7 +152,7 @@ ColumnLayout {
                         anchors.fill: parent
                         anchors.margins: -6
                         cursorShape: Qt.PointingHandCursor
-                        onPressed: Tasks.items = Tasks.items.filter(task => !task.done)
+                        onPressed: Tasks.clearDone()
                     }
                 }
             }
