@@ -79,6 +79,18 @@ Item {
                     resized.restart();
             }
 
+            // Підкладка в стилі світу (Theme.skin), під самим віджетом
+            // (віджет, що виходить за свою колонку, каже свою ширину через cardWidth -- годинник)
+            SkinCard {
+                readonly property real pad: root.height * slot.size * 0.014
+                x: content.x - pad
+                y: content.y - pad
+                width: (content.item?.cardWidth ?? content.width) + pad * 2
+                height: content.height + pad * 2
+                sky: root.height * slot.size
+                visible: root.skyStyle && Theme.skin !== ""
+            }
+
             Loader {
                 id: content
 

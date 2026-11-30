@@ -81,12 +81,24 @@ Item {
         font.pixelSize: root.sky * 0.0125
     }
 
-    Text {
+    Row {
         anchors.right: parent.right
-        text: root.scramble ? root.shown : root.value
-        color: Theme.skyInk
-        font.family: Theme.font
-        font.pixelSize: root.sky * 0.0125
-        font.features: { "tnum": 1 }
+
+        // HUD марсохода: стрілка перед кожним значенням
+        Text {
+            visible: Theme.skin === "rover"
+            text: "› "
+            color: Qt.alpha(Theme.skyInk, 0.62)
+            font.family: Theme.font
+            font.pixelSize: root.sky * 0.0125
+        }
+
+        Text {
+            text: root.scramble ? root.shown : root.value
+            color: Theme.skyInk
+            font.family: Theme.font
+            font.pixelSize: root.sky * 0.0125
+            font.features: { "tnum": 1 }
+        }
     }
 }

@@ -53,6 +53,7 @@ Column {
     ObsHeader {
         text: String(root.page).padStart(2, "0") + " · " + (root.surface ? root.surface.name : root.spec.name).toUpperCase()
         sky: root.sky
+        badge: true
     }
 
     // Звичайні планети

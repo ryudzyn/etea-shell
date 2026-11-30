@@ -47,16 +47,51 @@ Column {
             Row {
                 id: cells
                 readonly property var reading: parent.modelData
+                readonly property real gap: Theme.skin === "rover" ? 3 : 2
+                readonly property real cellH: root.sky * (Theme.skin === "rover" ? 0.0058 : 0.0065)
+                visible: Theme.skin !== "ice"
                 width: parent.width
-                spacing: 2
+                height: cellH
+                spacing: gap
 
                 Repeater {
                     model: 30
                     Rectangle {
+                        id: cell
                         required property int index
-                        width: (cells.width - 29 * 2) / 30
-                        height: root.sky * 0.0065
-                        color: (index + 0.5) / 30 < cells.reading.part ? Theme.skyInk : Qt.alpha(Theme.skyInk, 0.12)
+                        readonly property bool on: (index + 0.5) / 30 < cells.reading.part
+                        // Церера: кожна п'ята поділка вища, як мітка на лінійці
+                        readonly property bool tick: Theme.skin === "grid" && index % 5 === 4
+                        width: (cells.width - 29 * cells.gap) / 30
+                        height: cells.cellH * (tick ? 1.5 : 1)
+                        y: tick ? -cells.cellH * 0.5 : 0
+                        color: on ? Theme.skyInk : Qt.alpha(Theme.skyInk, 0.12)
+                        // Сонце: увімкнені поділки -- жарини, від білого до кольору світу
+                        gradient: Theme.skin === "sun" && on ? ember : null
+                        property Gradient ember: Gradient {
+                            GradientStop { position: 0; color: "#fff1c8" }
+                            GradientStop { position: 1; color: Theme.link }
+                        }
+                    }
+                }
+            }
+
+            // Лід: суцільна тонка шкала замість поділок
+            Rectangle {
+                visible: Theme.skin === "ice"
+                width: parent.width
+                height: root.sky * 0.0046
+                radius: height / 2
+                color: Qt.rgba(0.88, 0.94, 1, 0.12)
+
+                Rectangle {
+                    width: parent.width * Math.max(0, Math.min(1, cells.reading.part))
+                    height: parent.height
+                    radius: parent.radius
+                    gradient: Gradient {
+                        orientation: Gradient.Horizontal
+                        GradientStop { position: 0; color: "#dfefff" }
+                        GradientStop { position: 1; color: "#ffffff" }
                     }
                 }
             }

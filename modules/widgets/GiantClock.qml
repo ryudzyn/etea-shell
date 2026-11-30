@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import Quickshell
 import qs.config
 import qs.modules.bar
@@ -34,9 +35,14 @@ Column {
     ObsHeader {
         text: "ЧАС"
         sky: root.sky
+        badge: true
     }
 
+    // Великі цифри ширші за колонку: підкладка стилю світу має їх охопити (Widgets.qml)
+    readonly property real cardWidth: Math.max(width, digits.implicitWidth)
+
     Text {
+        id: digits
         text: Config.time(clock.date, { suffix: false })
         color: Theme.skyInk
         font.family: Theme.font
@@ -44,6 +50,16 @@ Column {
         font.weight: Font.Light
         font.letterSpacing: -root.sky * 0.003
         renderType: Text.CurveRendering
+        // Сонце: цифри ледь жевріють
+        layer.enabled: Theme.skin === "sun"
+        layer.effect: MultiEffect {
+            shadowEnabled: true
+            shadowColor: Qt.alpha(Theme.link, 0.6)
+            shadowBlur: 0.7
+            shadowHorizontalOffset: 0
+            shadowVerticalOffset: 0
+            blurMax: 32
+        }
     }
 
     ObsRow {
