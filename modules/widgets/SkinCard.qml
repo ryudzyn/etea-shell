@@ -159,7 +159,7 @@ Item {
         }
     }
 
-    // Земля: туристична мапа -- папір, горизонталі рельєфу, роза вітрів на верхньому краї
+    // Земля: туристична мапа -- папір, горизонталі рельєфу, маленька роза вітрів у куті
     Rectangle {
         anchors.fill: parent
         visible: root.skin === "map"
@@ -169,20 +169,14 @@ Item {
     }
     Painter {
         forSkin: "map"
-        // трохи вище картки: роза вітрів сидить на її верхньому краї, як прикраса на куті мапи
-        readonly property real rise: root.sky * 0.02
-        x: 0
-        y: -rise
-        width: parent.width
-        height: parent.height + rise
+        anchors.fill: parent
         onPaint: {
             const c = getContext("2d");
             c.reset();
             c.strokeStyle = "rgba(235,220,190,0.13)";
             c.lineWidth = 1;
             // горизонталі двох пагорбів: криві кільця з повільною хвилею
-            c.save(); c.beginPath(); c.rect(0, rise, width, height - rise); c.clip();
-            for (const [cx, cy, n] of [[width * 0.78, height * 0.72, 7], [width * 0.18, height * 0.25 + rise, 5]])
+            for (const [cx, cy, n] of [[width * 0.78, height * 0.72, 7], [width * 0.18, height * 0.25, 5]])
                 for (let i = 1; i <= n; i++) {
                     const r = i * root.sky * 0.016;
                     c.beginPath();
@@ -194,9 +188,8 @@ Item {
                     c.closePath();
                     c.stroke();
                 }
-            c.restore();
-            // роза вітрів
-            const s = root.sky * 0.016, x0 = width - s * 1.6, y0 = rise;
+            // роза вітрів -- маленька, у правому верхньому куті
+            const s = root.sky * 0.009, x0 = width - s * 1.8, y0 = s * 1.8;
             c.strokeStyle = "rgba(235,220,190,0.5)";
             c.beginPath(); c.moveTo(x0, y0 - s); c.lineTo(x0, y0 + s); c.moveTo(x0 - s, y0); c.lineTo(x0 + s, y0); c.stroke();
             c.fillStyle = "rgba(235,220,190,0.8)";
@@ -204,7 +197,7 @@ Item {
         }
     }
 
-    // Енцелад: блакитне скло, чотири "тигрові смуги" на верхньому краї й пара над карткою
+    // Енцелад: блакитне скло (тигрові смуги й пара -- на лінії заголовка, ObsHeader)
     Rectangle {
         anchors.fill: parent
         visible: root.skin === "geyser"
@@ -216,33 +209,6 @@ Item {
         border.width: 1
         border.color: Qt.rgba(0.80, 0.92, 1, 0.22)
     }
-    Painter {
-        forSkin: "geyser"
-        // ширша догори: пара здіймається над карткою, а не над текстом
-        readonly property real rise: root.sky * 0.09
-        x: 0
-        y: -rise
-        width: parent.width
-        height: parent.height + rise
-        onPaint: {
-            const c = getContext("2d");
-            c.reset();
-            const s = root.sky * 0.01;
-            for (let i = 0; i < 4; i++) {
-                const x = width - s * (8 - i * 1.6), y = rise + s * 0.2;
-                // струмінь пари: тане вгору
-                const g = c.createLinearGradient(0, y, 0, y - s * 9);
-                g.addColorStop(0, "rgba(220,240,255,0.22)");
-                g.addColorStop(1, "rgba(220,240,255,0)");
-                c.fillStyle = g;
-                c.beginPath(); c.moveTo(x - s * 0.25, y); c.lineTo(x - s * 0.9, y - s * 9); c.lineTo(x + s * 0.9, y - s * 9); c.lineTo(x + s * 0.25, y); c.closePath(); c.fill();
-                c.strokeStyle = "rgba(140,200,255,0.75)";
-                c.lineWidth = Math.max(1, s * 0.22);
-                c.beginPath(); c.moveTo(x - s * 1.6, y + s * 0.3); c.quadraticCurveTo(x, y - s * 0.4, x + s * 1.6, y + s * 0.2); c.stroke();
-            }
-        }
-    }
-
     // Міранда: розколота кора -- зрізані кути, клаптики різних відтінків
     Painter {
         forSkin: "shards"

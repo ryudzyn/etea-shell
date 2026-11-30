@@ -83,10 +83,12 @@ Item {
             // (віджет, що виходить за свою колонку, каже свою ширину через cardWidth -- годинник)
             SkinCard {
                 readonly property real pad: root.height * slot.size * 0.014
+                // згори й знизу запас малий: віджети часто стоять щільно один під одним
+                readonly property real padV: root.height * slot.size * 0.006
                 x: content.x - pad
-                y: content.y - pad
+                y: content.y - padV
                 width: (content.item?.cardWidth ?? content.width) + pad * 2
-                height: content.height + pad * 2
+                height: content.height + padV * 2
                 sky: root.height * slot.size
                 visible: root.skyStyle && Theme.skin !== ""
             }

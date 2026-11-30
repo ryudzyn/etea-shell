@@ -231,14 +231,100 @@ Column {
             }
         }
 
-        // Енцелад: крижана блакитна лінія
-        Rectangle {
+        // Енцелад: крижана лінія, а на її правому кінці -- "тигрові смуги", тріщини, з яких
+        // безперервно здіймаються й тануть клубочки пари (як справжні гейзери південного полюса)
+        Item {
+            id: geysers
             visible: root.skin === "geyser"
             anchors.fill: parent
-            gradient: Gradient {
-                orientation: Gradient.Horizontal
-                GradientStop { position: 0; color: Qt.rgba(0.55, 0.80, 1, 0.75) }
-                GradientStop { position: 1; color: Qt.rgba(0.80, 0.92, 1, 0.15) }
+            readonly property bool live: visible && root.visible
+            readonly property real vent: root.sky * 0.011
+
+            Rectangle {
+                width: parent.width * 0.7
+                height: 1
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0; color: Qt.rgba(0.55, 0.80, 1, 0.75) }
+                    GradientStop { position: 1; color: Qt.rgba(0.80, 0.92, 1, 0.25) }
+                }
+            }
+
+            Repeater {
+                model: geysers.visible ? 4 : 0
+
+                Item {
+                    id: vent
+                    required property int index
+                    x: geysers.width * (0.74 + index * 0.07)
+                    width: geysers.vent
+                    height: 1
+
+                    // тріщина: темно-синій вигнутий штрих зі світлим краєм
+                    Canvas {
+                        width: vent.width * 1.4
+                        height: vent.width * 0.5
+                        x: -vent.width * 0.2
+                        y: -height / 2
+                        onPaint: {
+                            const c = getContext("2d");
+                            c.reset();
+                            c.lineCap = "round";
+                            c.strokeStyle = "rgba(60,110,190,0.95)";
+                            c.lineWidth = Math.max(1.5, height * 0.35);
+                            c.beginPath(); c.moveTo(width * 0.08, height * 0.65); c.quadraticCurveTo(width * 0.5, height * 0.15, width * 0.92, height * 0.55); c.stroke();
+                            c.strokeStyle = "rgba(200,235,255,0.7)";
+                            c.lineWidth = 1;
+                            c.beginPath(); c.moveTo(width * 0.1, height * 0.45); c.quadraticCurveTo(width * 0.5, 0, width * 0.9, height * 0.35); c.stroke();
+                        }
+                    }
+
+                    // клубочки пари: кожен піднімається, росте й тане, зі зсувом у часі
+                    Repeater {
+                        model: 3
+
+                        // м'яка пляма пари: світліша в середині, тане до країв
+                        Canvas {
+                            id: puff
+                            required property int index
+                            readonly property real size: geysers.vent * 0.9
+                            width: size
+                            height: size
+                            x: vent.width / 2 - size / 2
+                            y: -size / 2
+                            opacity: 0
+                            onPaint: {
+                                const c = getContext("2d");
+                                c.reset();
+                                const r = width / 2;
+                                const g = c.createRadialGradient(r, r, 0, r, r, r);
+                                g.addColorStop(0, "rgba(235,246,255,0.9)");
+                                g.addColorStop(0.45, "rgba(220,238,255,0.45)");
+                                g.addColorStop(1, "rgba(220,238,255,0)");
+                                c.fillStyle = g;
+                                c.fillRect(0, 0, width, height);
+                            }
+
+                            // спершу зсув (щоб клубочки йшли рівним потоком), далі безперервно
+                            SequentialAnimation {
+                                running: geysers.live
+                                PauseAnimation { duration: puff.index * 700 + vent.index * 230 }
+                                SequentialAnimation {
+                                    loops: Animation.Infinite
+                                    ParallelAnimation {
+                                        NumberAnimation { target: puff; property: "y"; from: -puff.size / 2; to: -root.sky * 0.02; duration: 2100; easing.type: Easing.OutQuad }
+                                        NumberAnimation { target: puff; property: "x"; from: vent.width / 2 - puff.size / 2; to: vent.width / 2 - puff.size / 2 + (vent.index % 2 ? 1 : -1) * root.sky * 0.003; duration: 2100 }
+                                        NumberAnimation { target: puff; property: "scale"; from: 0.35; to: 1.6; duration: 2100; easing.type: Easing.OutQuad }
+                                        SequentialAnimation {
+                                            NumberAnimation { target: puff; property: "opacity"; from: 0; to: 0.6; duration: 300 }
+                                            NumberAnimation { target: puff; property: "opacity"; to: 0; duration: 1800; easing.type: Easing.InQuad }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
 
