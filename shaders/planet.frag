@@ -165,8 +165,15 @@ void main() {
     if (mode < 0.5) {
         // Чорний космос: дрібні зорі зсуваються, коли камера летить
         vec2 cell = floor((px + vec2(drift, 0.0)) / 2.0);
-        float star = step(0.9975, hash(cell + 3.7)) * (0.25 + 0.75 * hash(cell + 11.0));
-        fragColor = vec4(vec3(0.008, 0.010, 0.014) + star * 0.8, 1.0) * qt_Opacity;
+        // Чумацький Шлях: ледь помітна діагональна смуга з темними пиловими прожилками, у ній
+        // трохи густіші зорі. Тихий (~7 %), щоб текст віджетів лишався читабельним. Пливе
+        // повільніше за зорі -- він далі.
+        vec2 mw = (px + vec2(drift * 0.6, 0.0)) / resolution.y;
+        float across = mw.y + 0.38 * mw.x - 0.95;
+        float band = exp(-across * across * 26.0);
+        float glow = band * (0.35 + 0.65 * fbm(vec3(mw * 5.0, 1.7))) * (1.0 - 0.65 * smoothstep(0.5, 0.72, fbm(vec3(mw * 13.0, 5.3))));
+        float star = step(0.9975 - 0.0025 * band, hash(cell + 3.7)) * (0.25 + 0.75 * hash(cell + 11.0));
+        fragColor = vec4(vec3(0.008, 0.010, 0.014) + vec3(0.60, 0.57, 0.68) * glow * 0.07 + star * 0.8, 1.0) * qt_Opacity;
         return;
     }
 
@@ -218,12 +225,37 @@ void main() {
         vec3 albedo = textureLod(surface, vec2(u, v), 1.0).rgb;
         float light = smoothstep(-0.04, 0.42, dot(n, SUN));
         vec3 body = albedo * (light * 1.05 + 0.008) * mix(0.7, 1.0, n.z);
+        if (hasRing > 0.5) {
+            // Тінь кілець на самій планеті: промінь від точки до Сонця перетинає площину кілець
+            vec3 rn = vec3(0.0, sqrt(1.0 - RING_S * RING_S), -RING_S);
+            float den = dot(rn, SUN);
+            float t = abs(den) > 1e-4 ? -dot(rn, n) / den : -1.0;
+            if (t > 0.0) {
+                vec3 h = n + t * SUN;
+                float rr = length(vec2(h.x, h.y * RING_S + h.z * sqrt(1.0 - RING_S * RING_S)));
+                if (rr > RING_IN && rr < RING_OUT)
+                    body *= 1.0 - 0.8 * texture(ringMap, vec2((rr - RING_IN) / (RING_OUT - RING_IN), 0.5)).a;
+            }
+        }
+        vec3 lights = vec3(0.0);
         if (hasClouds > 0.5) {
+            // Вогні міст на нічному боці Землі: лише суходіл (не синій океан і не білий лід),
+            // скупчення з шуму, прив'язаного до текстури, тож міста обертаються разом із землею
+            float lat = (v - 0.5) * PI, lon = u * 2.0 * PI;
+            vec3 s3 = vec3(cos(lon) * cos(lat), sin(lat), sin(lon) * cos(lat));
+            float land = smoothstep(0.02, 0.08, albedo.r + albedo.g * 0.5 - albedo.b * 1.2) * (1.0 - smoothstep(0.55, 0.75, min(albedo.r, albedo.b)));
+            float grain = pow(noise3(s3 * 280.0), 4.0) * 4.0 + pow(noise3(s3 * 70.0), 3.0) * 0.5;
+            float city = smoothstep(0.5, 0.7, fbm(s3 * 9.0)) * grain;
+            float night = 1.0 - smoothstep(-0.08, 0.12, dot(n, SUN));
+            lights = vec3(1.0, 0.70, 0.36) * land * city * night * 0.6;
             // Хмари дрейфують трохи швидше за поверхню й затіняють її під собою
             float cu = fract(u + spin * 0.06 / (2.0 * PI) + 0.31);
             float cloud = textureLod(cloudMap, vec2(cu, v), 1.0).r;
-            body = mix(body, vec3(0.95) * (light * 1.05 + 0.004) * mix(0.75, 1.0, n.z), smoothstep(0.08, 0.72, cloud) * 0.92);
+            float cover = smoothstep(0.08, 0.72, cloud);
+            body = mix(body, vec3(0.95) * (light * 1.05 + 0.004) * mix(0.75, 1.0, n.z), cover * 0.92);
+            lights *= 1.0 - cover * 0.8; // хмари приглушують міста під собою
         }
+        body += lights;
         body += rim.rgb * pow(1.0 - n.z, 4.0) * light * 0.28;
         out_ = over(out_, body, 1.0 - smoothstep(1.0 - aa, 1.0 + aa, r));
     }
