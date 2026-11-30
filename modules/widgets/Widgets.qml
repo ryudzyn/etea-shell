@@ -49,7 +49,6 @@ Item {
     }
 
     Repeater {
-        id: slots
         model: Desk.shown
 
         Item {
@@ -59,23 +58,6 @@ Item {
             readonly property string type: modelData
             readonly property var place: Desk.place(type)
             readonly property real size: Desk.size(type)
-            // Скільки місця вниз до найближчого віджета під цим (у тій самій смузі по x) або до
-            // краю екрана. Лише для віджетів, що ростуть донизу від свого верху (ay = 0): задачі
-            // за ним вирішують, скільки рядків показати, і не налазять на сусіда
-            readonly property real room: {
-                if (place.ay !== 0)
-                    return Infinity;
-                const top = place.y * root.height;
-                let best = root.height - top;
-                for (let i = 0; i < slots.count; i++) {
-                    const other = slots.itemAt(i);
-                    if (!other || other === slot || other.y <= top + 1)
-                        continue;
-                    if (other.x < x + width && other.x + other.width > x)
-                        best = Math.min(best, other.y - top);
-                }
-                return best;
-            }
 
             property bool dragging: false
             property point dragAt
@@ -120,8 +102,6 @@ Item {
                         item.sky = Qt.binding(() => root.height * slot.size);
                     if ("options" in item)
                         item.options = Qt.binding(() => Desk.entry(slot.type));
-                    if ("room" in item)
-                        item.room = Qt.binding(() => slot.room);
                 }
             }
 

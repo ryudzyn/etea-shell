@@ -46,6 +46,25 @@ Singleton {
         }));
     }
 
+    // Для віджета з вибором дошки й списку: усі дошки й усі живі картки з їхньою колонкою
+    readonly property var boardList: state.boards.filter(b => !b.deleted).map(b => ({ id: b.id, name: b.name }))
+    readonly property var allCards: {
+        const today = new Date().toISOString().slice(0, 10);
+        const urgency = (a, b) => (a.due || "9999").localeCompare(b.due || "9999") || (b.priority || 0) - (a.priority || 0) || (a.order || 0) - (b.order || 0);
+        const rank = { doing: 0, todo: 1 };
+        return state.cards.filter(c => !c.deleted).sort((a, b) => (rank[a.column] ?? 2) - (rank[b.column] ?? 2) || urgency(a, b)).map(c => ({
+            id: c.id,
+            text: String(c.text || "").trim().split("\n")[0],
+            done: c.column === "done",
+            doing: c.column === "doing",
+            column: c.column,
+            boardId: c.board,
+            due: c.due || "",
+            overdue: !!c.due && c.due < today && c.column !== "done",
+            priority: c.priority || 0
+        }));
+    }
+
     function card(id) {
         return state.cards.find(c => c.id === id);
     }
