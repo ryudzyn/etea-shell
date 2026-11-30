@@ -12,7 +12,16 @@ Column {
 
     property real sky: 1080
     property var options: ({})
-    readonly property int most: Tasks.hub ? 5 : 7
+    // Місце донизу до сусіда (Widgets.qml); рядків -- скільки влазить, не більше п'яти, решта в "+ ще"
+    property real room: Infinity
+    readonly property real rowStep: rowMetrics.height + sky * 0.005 + spacing
+    readonly property real reserved: sky * 0.05 + rowStep + sky * 0.02 // заголовок, рядок "+ ще", запас картки
+    readonly property int most: Tasks.hub ? Math.max(1, Math.min(5, Math.floor((room - reserved) / rowStep))) : 7
+    FontMetrics {
+        id: rowMetrics
+        font.family: Theme.font
+        font.pixelSize: root.sky * 0.0135
+    }
     // З хабом на небі лише відкриті картки (виконані видно в журналі), і не більше п'яти
     readonly property var shown: Tasks.hub ? Tasks.items.filter(task => !task.done) : Tasks.items
 
