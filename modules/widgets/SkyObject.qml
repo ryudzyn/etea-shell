@@ -61,11 +61,11 @@ Column {
         spacing: root.sky * 0.006
         visible: root.surface === null
 
-        ObsRow { label: "РАДІУС"; value: root.facts.radius ?? "—"; sky: root.sky }
-        ObsRow { label: "ДОБА"; value: root.facts.day ?? "—"; sky: root.sky }
-        ObsRow { label: "РІК"; value: root.facts.year ?? "—"; sky: root.sky }
-        ObsRow { label: "ВІД СОНЦЯ"; value: root.spec.line ?? "—"; sky: root.sky }
-        ObsRow { label: "НАХИЛ ОСІ"; value: root.facts.tilt ?? "—"; sky: root.sky }
+        ObsRow { label: "РАДІУС"; value: root.facts.radius ?? "—"; sky: root.sky; scramble: true }
+        ObsRow { label: "ДОБА"; value: root.facts.day ?? "—"; sky: root.sky; scramble: true }
+        ObsRow { label: "РІК"; value: root.facts.year ?? "—"; sky: root.sky; scramble: true }
+        ObsRow { label: "ВІД СОНЦЯ"; value: root.spec.line ?? "—"; sky: root.sky; scramble: true }
+        ObsRow { label: "НАХИЛ ОСІ"; value: root.facts.tilt ?? "—"; sky: root.sky; scramble: true }
     }
 
     // Поверхня
@@ -74,11 +74,11 @@ Column {
         spacing: root.sky * 0.006
         visible: root.surface !== null
 
-        ObsRow { label: "МІСЦЕ"; value: root.surface?.where ?? "—"; sky: root.sky }
-        ObsRow { label: "ТЕМПЕРАТУРА"; value: root.surface?.temp ?? "—"; sky: root.sky }
-        ObsRow { label: "ТЯЖІННЯ"; value: root.surface?.g ?? "—"; sky: root.sky }
-        ObsRow { label: "ДОБА"; value: root.surface?.day ?? "—"; sky: root.sky }
-        ObsRow { label: "НЕБО"; value: root.surface?.sky ?? "—"; sky: root.sky }
+        ObsRow { label: "МІСЦЕ"; value: root.surface?.where ?? "—"; sky: root.sky; scramble: true }
+        ObsRow { label: "ТЕМПЕРАТУРА"; value: root.surface?.temp ?? "—"; sky: root.sky; scramble: true }
+        ObsRow { label: "ТЯЖІННЯ"; value: root.surface?.g ?? "—"; sky: root.sky; scramble: true }
+        ObsRow { label: "ДОБА"; value: root.surface?.day ?? "—"; sky: root.sky; scramble: true }
+        ObsRow { label: "НЕБО"; value: root.surface?.sky ?? "—"; sky: root.sky; scramble: true }
 
         // Живий рядок: маленька зірка, що дихає, і що зараз відбувається
         Row {
