@@ -65,7 +65,8 @@ Column {
                         width: (cells.width - 29 * cells.gap) / 30
                         height: cells.cellH * (tick ? 1.5 : 1)
                         y: tick ? -cells.cellH * 0.5 : 0
-                        color: on ? Theme.skyInk : Qt.alpha(Theme.skyInk, 0.12)
+                        // колір світу для увімкнених поділок (у решти стилів -- звичайний)
+                        color: on ? (({ shield: "#ffb347", haze: "#f2d85a", map: "#cfd9a8", geyser: "#bfe6ff", shards: "#bfe0e4", nitrogen: "#f2c6e6" })[Theme.skin] ?? Theme.skyInk) : Qt.alpha(Theme.skyInk, 0.12)
                         // Сонце: увімкнені поділки -- жарини, від білого до кольору світу
                         gradient: Theme.skin === "sun" && on ? ember : null
                         property Gradient ember: Gradient {

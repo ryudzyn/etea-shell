@@ -34,8 +34,8 @@ Column {
     spacing: sky * 0.006
 
     Text {
-        visible: root.badge && root.skin === "rover" && Theme.pageBody === "mars"
-        text: "SOL " + root.sol + " · ROVER LINK OK"
+        visible: root.badge && (root.skin === "rover" && Theme.pageBody === "mars" || root.skin === "shield" || root.skin === "map")
+        text: root.skin === "shield" ? "▲ ТЕПЛОЗАХИСТ OK" : root.skin === "map" ? "48.16° N · 24.50° E" : "SOL " + root.sol + " · ROVER LINK OK"
         color: root.accent
         font.family: Theme.font
         font.pixelSize: root.sky * 0.0102
@@ -150,6 +150,138 @@ Column {
                     width: parent.dash
                     height: 1
                     color: Qt.alpha(Theme.skyInk, 0.28)
+                }
+            }
+        }
+
+        // Меркурій: попереджувальні смуги жару на початку, далі тонка бурштинова лінія
+        Canvas {
+            visible: root.skin === "shield"
+            width: parent.width
+            height: root.sky * 0.004
+            anchors.verticalCenter: parent.verticalCenter
+            onWidthChanged: requestPaint()
+            onVisibleChanged: if (visible) requestPaint()
+            onPaint: {
+                const c = getContext("2d");
+                c.reset();
+                const h = height, w = width * 0.22, step = h * 2;
+                c.save(); c.beginPath(); c.rect(0, 0, w, h); c.clip();
+                for (let x = -h; x < w + h; x += step) {
+                    c.fillStyle = "#ffb347";
+                    c.beginPath(); c.moveTo(x, h); c.lineTo(x + h, 0); c.lineTo(x + h * 2, 0); c.lineTo(x + h, h); c.closePath(); c.fill();
+                }
+                c.restore();
+                c.fillStyle = "rgba(255,179,71,0.45)";
+                c.fillRect(w + h, h / 2 - 0.5, width - w - h, 1);
+            }
+        }
+
+        // Венера: кислотно-жовта лінія, по якій зрідка пробігає блискавка
+        Rectangle {
+            visible: root.skin === "haze"
+            anchors.fill: parent
+            color: Qt.rgba(0.95, 0.85, 0.30, 0.45)
+
+            Rectangle {
+                id: bolt
+                height: parent.height + 2
+                anchors.verticalCenter: parent.verticalCenter
+                width: parent.width * 0.3
+                opacity: 0
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0; color: "transparent" }
+                    GradientStop { position: 0.5; color: "#fffbe8" }
+                    GradientStop { position: 1; color: "transparent" }
+                }
+            }
+            SequentialAnimation {
+                id: strike
+                ScriptAction { script: bolt.x = Math.random() * bolt.parent.width * 0.7 }
+                NumberAnimation { target: bolt; property: "opacity"; to: 1; duration: 40 }
+                NumberAnimation { target: bolt; property: "opacity"; to: 0.2; duration: 60 }
+                NumberAnimation { target: bolt; property: "opacity"; to: 1; duration: 40 }
+                NumberAnimation { target: bolt; property: "opacity"; to: 0; duration: 260 }
+            }
+            Timer {
+                running: root.skin === "haze" && root.visible
+                repeat: true
+                interval: 4000 + Math.random() * 5000
+                onTriggered: { strike.restart(); interval = 4000 + Math.random() * 5000; }
+            }
+        }
+
+        // Земля: стежка на мапі -- пунктир із крапок
+        Row {
+            visible: root.skin === "map"
+            anchors.verticalCenter: parent.verticalCenter
+            readonly property real dot: Math.max(2, root.sky * 0.0022)
+            spacing: dot * 2
+
+            Repeater {
+                model: parent.visible ? Math.floor(root.width / (parent.dot * 3)) : 0
+
+                Rectangle {
+                    width: parent.dot
+                    height: width
+                    radius: width / 2
+                    color: Qt.alpha(root.accent, 0.7)
+                }
+            }
+        }
+
+        // Енцелад: крижана блакитна лінія
+        Rectangle {
+            visible: root.skin === "geyser"
+            anchors.fill: parent
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0; color: Qt.rgba(0.55, 0.80, 1, 0.75) }
+                GradientStop { position: 1; color: Qt.rgba(0.80, 0.92, 1, 0.15) }
+            }
+        }
+
+        // Міранда: лінія з уступом, як урвище Верона
+        Canvas {
+            visible: root.skin === "shards"
+            width: parent.width
+            height: root.sky * 0.005
+            anchors.verticalCenter: parent.verticalCenter
+            onWidthChanged: requestPaint()
+            onVisibleChanged: if (visible) requestPaint()
+            onPaint: {
+                const c = getContext("2d");
+                c.reset();
+                c.strokeStyle = "rgba(190,225,230,0.45)";
+                c.lineWidth = 1;
+                const w = width, h = height;
+                c.beginPath(); c.moveTo(0, 0.5); c.lineTo(w * 0.58, 0.5); c.lineTo(w * 0.62, h - 0.5); c.lineTo(w, h - 0.5); c.stroke();
+            }
+        }
+
+        // Тритон: обертається назад -- відблиск на лінії тече справа наліво
+        Rectangle {
+            visible: root.skin === "nitrogen"
+            anchors.fill: parent
+            color: Qt.rgba(0.92, 0.80, 0.90, 0.25)
+            clip: true
+
+            Rectangle {
+                width: parent.width * 0.35
+                height: parent.height
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0; color: "transparent" }
+                    GradientStop { position: 0.5; color: Qt.rgba(1, 0.88, 0.97, 0.9) }
+                    GradientStop { position: 1; color: "transparent" }
+                }
+                NumberAnimation on x {
+                    running: root.skin === "nitrogen" && root.visible
+                    loops: Animation.Infinite
+                    from: root.width
+                    to: -root.width * 0.35
+                    duration: 6000
                 }
             }
         }

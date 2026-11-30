@@ -14,8 +14,9 @@ Singleton {
         return surface ? Object.assign({}, spec, { light: surface.light, surface: surface }) : spec;
     }
     // Стиль віджетів у "Пейзажах" -- свій у кожного світу (макети 2026-11-26): розпечене скло,
-    // HUD марсохода, матовий лід, технічна сітка. "" -- звичайний вигляд (Земля й решта тем)
-    readonly property string skin: planet.surface ? (({ sun: "sun", venus: "sun", mercury: "rover", mars: "rover", jupiter: "ice", saturn: "ice", uranus: "ice", neptune: "ice", belt: "grid" })[pageBody] ?? "") : ""
+    // термощит, сірчаний туман, мапа, HUD марсохода, лід, гейзери, розколота кора, азотний іній,
+    // технічна сітка. "" -- звичайний вигляд (решта тем)
+    readonly property string skin: planet.surface ? (({ sun: "sun", mercury: "shield", venus: "haze", earth: "map", mars: "rover", jupiter: "ice", saturn: "geyser", uranus: "shards", neptune: "nitrogen", belt: "grid" })[pageBody] ?? "") : ""
     readonly property real pace: Config.pace === "ceremony" ? 1.7 : 1 // stretches the big movements
 
     // That sunset from the mockup, plus the grain that gives it some texture
