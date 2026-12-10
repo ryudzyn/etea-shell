@@ -3,6 +3,7 @@ import qs.modules.alerts
 import qs.modules.background
 import qs.modules.capture
 import qs.modules.cheatsheet
+import qs.modules.deck
 import qs.modules.clipboard
 import qs.modules.bar
 import qs.modules.bar.menus
@@ -36,6 +37,7 @@ ShellRoot {
     Polkit {}
     Alerts {}
     Cheatsheet {}
+    Deck {}
     Osd {}
     Clipboard {}
     Capture {}
