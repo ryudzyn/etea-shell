@@ -43,6 +43,7 @@ Item {
 
     // Планета цього столу, що висить у космосі. Гори лишились лише для орбіти.
     // Усі текстури завантажені наперед, тож переліт не смикається на декодуванні.
+    property int surfacesAdded: 0
     Repeater {
         id: surfaces
         model: Planets.solar
@@ -64,8 +65,6 @@ Item {
     // Жива Земля: супутникові хмари поверх Blue Marble (clouds.matteason.co.uk, CC0, дані EUMETSAT),
     // свіжа картинка щогодини -- її кладе сюди окрема служба (nebula-config: crew/etea, etea-live-earth).
     // Немає файлу чи мережі -- лишається звичайна Земля з хмарами, що пливуть.
-    property int surfacesAdded: 0
-
     readonly property string livePath: Quickshell.env("HOME") + "/.cache/etea/earth-live.jpg"
     property bool liveEarth: false
     property int liveVersion: 0
