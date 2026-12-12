@@ -28,15 +28,24 @@ Scope {
     property bool micMuted: false
     property real disk: 0
 
+    // 6 columns x 3 rows on the voice page: details stay within ~13 characters so they don't elide
     readonly property var effects: [
         { id: "off", label: "Без ефекту", detail: "твій голос", tint: "#8a93a8" },
-        { id: "robot", label: "Робот", detail: "кільцева модуляція", tint: "#5b7cfa" },
+        { id: "robot", label: "Робот", detail: "металевий", tint: "#5b7cfa" },
         { id: "bass", label: "Бас", detail: "тон нижче", tint: "#c98a4b" },
         { id: "squirrel", label: "Білка", detail: "тон вище", tint: "#f5a524" },
-        { id: "radio", label: "Рація", detail: "вузька смуга, хрип", tint: "#3fae5a" },
+        { id: "radio", label: "Рація", detail: "хрип, смуга", tint: "#3fae5a" },
         { id: "hall", label: "Луна", detail: "великий зал", tint: "#9b6bd6" },
         { id: "alien", label: "Прибулець", detail: "зсув частот", tint: "#1fbf9f" },
-        { id: "mega", label: "Мегафон", detail: "гучно і різко", tint: "#e5484d" }
+        { id: "mega", label: "Мегафон", detail: "гучно, різко", tint: "#e5484d" },
+        { id: "demon", label: "Демон", detail: "низько, хрип", tint: "#b4232a" },
+        { id: "child", label: "Дитина", detail: "трохи вище", tint: "#f08cb4" },
+        { id: "phone", label: "Телефон", detail: "кодек GSM", tint: "#6e8bb8" },
+        { id: "canyon", label: "Каньйон", detail: "повтори", tint: "#c2763a" },
+        { id: "ghost", label: "Привид", detail: "пливе, луна", tint: "#a9b8d6" },
+        { id: "choir", label: "Хор", detail: "шість голосів", tint: "#e3c35b" },
+        { id: "water", label: "Під водою", detail: "глухо, хвилі", tint: "#2f8fd8" },
+        { id: "vinyl", label: "Платівка", detail: "тріск, 1930", tint: "#8b6d4e" }
     ]
     readonly property var currentEffect: effects.find(e => e.id === fx) ?? effects[0]
 
@@ -669,7 +678,7 @@ Scope {
                         GridLayout {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
-                            columns: 4
+                            columns: 6
                             rowSpacing: 12
                             columnSpacing: 12
 
