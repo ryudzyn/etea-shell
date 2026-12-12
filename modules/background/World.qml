@@ -46,6 +46,9 @@ Item {
     Repeater {
         id: surfaces
         model: Planets.solar
+        // itemAt() нічого не сповіщає: без лічильника прив'язка surface у PlanetLayer, обчислена до
+        // появи картинок (фон перестворюється, коли монітор прокидається), назавжди лишалась на ringImage
+        onItemAdded: root.surfacesAdded++
         Image {
             required property var modelData
             readonly property bool live: modelData === "earth" && root.liveEarth
@@ -61,6 +64,8 @@ Item {
     // Жива Земля: супутникові хмари поверх Blue Marble (clouds.matteason.co.uk, CC0, дані EUMETSAT),
     // свіжа картинка щогодини -- її кладе сюди окрема служба (nebula-config: crew/etea, etea-live-earth).
     // Немає файлу чи мережі -- лишається звичайна Земля з хмарами, що пливуть.
+    property int surfacesAdded: 0
+
     readonly property string livePath: Quickshell.env("HOME") + "/.cache/etea/earth-live.jpg"
     property bool liveEarth: false
     property int liveVersion: 0
@@ -134,7 +139,7 @@ Item {
         property real mode: 1
         property real drift: 0
         property color rim: spec.light
-        property var surface: surfaces.itemAt(Planets.solar.indexOf(spec.id)) ?? ringImage // у Сонця й поясу текстур немає
+        property var surface: root.surfacesAdded >= 0 ? surfaces.itemAt(Planets.solar.indexOf(spec.id)) ?? ringImage : ringImage // у Сонця й поясу текстур немає
         property var ringMap: ringImage
         property real kind: spec.kind ?? 0
 
