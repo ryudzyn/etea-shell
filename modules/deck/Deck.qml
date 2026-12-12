@@ -33,7 +33,7 @@ Scope {
         { id: "off", label: "Без ефекту", detail: "твій голос", tint: "#8a93a8" },
         { id: "robot", label: "Робот", detail: "металевий", tint: "#5b7cfa" },
         { id: "bass", label: "Бас", detail: "тон нижче", tint: "#c98a4b" },
-        { id: "squirrel", label: "Білка", detail: "тон вище", tint: "#f5a524" },
+        { id: "squirrel", label: "Білка", detail: "писк", tint: "#f5a524" },
         { id: "radio", label: "Рація", detail: "хрип, смуга", tint: "#3fae5a" },
         { id: "hall", label: "Луна", detail: "великий зал", tint: "#9b6bd6" },
         { id: "alien", label: "Прибулець", detail: "зсув частот", tint: "#1fbf9f" },
@@ -45,7 +45,8 @@ Scope {
         { id: "ghost", label: "Привид", detail: "пливе, луна", tint: "#a9b8d6" },
         { id: "choir", label: "Хор", detail: "шість голосів", tint: "#e3c35b" },
         { id: "water", label: "Під водою", detail: "глухо, хвилі", tint: "#2f8fd8" },
-        { id: "vinyl", label: "Платівка", detail: "тріск, 1930", tint: "#8b6d4e" }
+        { id: "vinyl", label: "Платівка", detail: "тріск, 1930", tint: "#8b6d4e" },
+        { id: "woman", label: "Жінка", detail: "тон вище", tint: "#e86fa8" }
     ]
     readonly property var currentEffect: effects.find(e => e.id === fx) ?? effects[0]
 
