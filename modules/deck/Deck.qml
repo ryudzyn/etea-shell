@@ -35,16 +35,16 @@ Scope {
         { id: "bass", label: "Бас", detail: "тон нижче", tint: "#c98a4b" },
         { id: "squirrel", label: "Білка", detail: "писк", tint: "#f5a524" },
         { id: "radio", label: "Рація", detail: "хрип, смуга", tint: "#3fae5a" },
-        { id: "hall", label: "Луна", detail: "великий зал", tint: "#9b6bd6" },
+        { id: "hall", label: "Луна", detail: "великий зал", tint: "#9b6bd6", blend: true },
         { id: "alien", label: "Прибулець", detail: "зсув частот", tint: "#1fbf9f" },
         { id: "mega", label: "Мегафон", detail: "гучно, різко", tint: "#e5484d" },
         { id: "demon", label: "Демон", detail: "низько, хрип", tint: "#b4232a" },
         { id: "child", label: "Дитина", detail: "трохи вище", tint: "#f08cb4" },
         { id: "phone", label: "Телефон", detail: "кодек GSM", tint: "#6e8bb8" },
-        { id: "canyon", label: "Каньйон", detail: "повтори", tint: "#c2763a" },
-        { id: "ghost", label: "Привид", detail: "пливе, луна", tint: "#a9b8d6" },
-        { id: "choir", label: "Хор", detail: "шість голосів", tint: "#e3c35b" },
-        { id: "water", label: "Під водою", detail: "глухо, хвилі", tint: "#2f8fd8" },
+        { id: "canyon", label: "Каньйон", detail: "повтори", tint: "#c2763a", blend: true },
+        { id: "ghost", label: "Привид", detail: "пливе, луна", tint: "#a9b8d6", blend: true },
+        { id: "choir", label: "Хор", detail: "шість голосів", tint: "#e3c35b", blend: true },
+        { id: "water", label: "Під водою", detail: "глухо, хвилі", tint: "#2f8fd8", blend: true },
         { id: "vinyl", label: "Платівка", detail: "тріск, 1930", tint: "#8b6d4e" },
         { id: "woman", label: "Жінка", detail: "тон вище", tint: "#e86fa8" }
     ]
@@ -700,9 +700,15 @@ Scope {
                             }
                         }
 
+                        // Strength mixes your clean voice back in -- only for the space effects
+                        // (nebula-voice ignores it for character voices, they'd sound doubled)
                         RowLayout {
+                            readonly property bool active: root.fx === "off" || root.currentEffect.blend === true
+
                             Layout.fillWidth: true
                             spacing: 16
+                            enabled: active
+                            opacity: active ? 1 : 0.35
 
                             Text {
                                 text: "СИЛА"
@@ -735,7 +741,7 @@ Scope {
 
                         Text {
                             Layout.fillWidth: true
-                            text: root.voiceError || (root.fx === "off" ? "Друзі чують твій звичайний голос." : `Друзі чують: ${root.currentEffect.label.toLowerCase()}. Мікрофон за замовчуванням — Nebula FX.`)
+                            text: root.voiceError || (root.fx === "off" ? "Друзі чують твій звичайний голос." : `Друзі чують: ${root.currentEffect.label.toLowerCase()}${root.currentEffect.blend ? "" : " (повністю, сила лише для просторових)"}. Мікрофон — Nebula FX.`)
                             elide: Text.ElideRight
                             color: root.voiceError ? "#e5484d" : Qt.alpha(Theme.text, 0.6)
                             font.family: Theme.font
