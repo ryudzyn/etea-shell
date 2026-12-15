@@ -21,6 +21,8 @@ Scope {
     property real pos: 0 // де колесо зараз (плавно доганяє index)
     property int current: 1 // система halley
     property real uptime: 0 // секунди
+    property string calcText: "" // «Калькулятор»: вираз і журнал переживають перемикання пунктів
+    property var calcLog: []
     property string previewWhat: "" // перегляд утримання: яка дія ("" -- немає)
     property real previewAmount: 0
 
@@ -40,7 +42,7 @@ Scope {
         { id: "launcher", icon: "apps", label: "Запуск", sub: () => "відкрити будь-що" },
         { id: "wallpaper", icon: "image", label: "Шпалери", sub: () => "незабаром" },
         { id: "timer", icon: "timer", label: "Таймер", sub: () => Chrono.timerRunning ? "лишилось " + Chrono.clock(Math.ceil(Chrono.timerLeft)) : Focus.running ? (Focus.mode === "focus" ? "фокус " : "перерва ") + Chrono.clock(Focus.left) : Chrono.watchRunning ? "секундомір " + Chrono.clock(Chrono.elapsed) : Chrono.clock(Chrono.length) },
-        { id: "calculator", icon: "keyboard", label: "Калькулятор", sub: () => "незабаром" }
+        { id: "calculator", icon: "keyboard", label: "Калькулятор", sub: () => root.calcLog.length ? "= " + root.calcLog[0].result : "порахувати" }
     ]
     readonly property int count: items.length
     readonly property int selected: ((Math.round(index) % count) + count) % count
@@ -60,9 +62,9 @@ Scope {
         open = !open;
     }
 
-    // «Запуск» забирає клавіатуру собі (поле пошуку); пішли з нього -- клавіші знову колесу
+    // «Запуск» і «Калькулятор» забирають клавіатуру собі (поле пошуку); пішли з нього -- клавіші знову колесу
     onSelectedChanged: {
-        if (items[selected].id !== "launcher")
+        if (!["launcher", "calculator"].includes(items[selected].id))
             keys.forceActiveFocus();
     }
 
@@ -524,7 +526,7 @@ Scope {
 
                     transform: Translate { y: (1 - hero.shown) * (hero.on ? 24 : -24) * panel.s }
 
-                    sourceComponent: ({ user: userHero, system: systemHero, music: musicHero, weather: weatherHero, timer: timerHero, launcher: launcherHero })[modelData.id] ?? soonHero
+                    sourceComponent: ({ user: userHero, system: systemHero, music: musicHero, weather: weatherHero, timer: timerHero, launcher: launcherHero, calculator: calcHero })[modelData.id] ?? soonHero
                     onLoaded: item.entry = modelData
                 }
             }
@@ -558,6 +560,11 @@ Scope {
         Component {
             id: launcherHero
             PultLauncher { pult: root; s: panel.s }
+        }
+
+        Component {
+            id: calcHero
+            PultCalc { pult: root; s: panel.s }
         }
 
         Component {
