@@ -55,6 +55,42 @@ Scope {
         open = false;
     }
 
+    // Перетягування вікна з картки на іншу зорю: вікно переїжджає в ту систему.
+    // `node list` дає центр вікна, а `node move to` ставить лівий верхній кут (перевірено
+    // на вкладеному halley 2026-12-15). Кілька вікон лягають сходинкою, щоб не накривати
+    // одне одне повністю. Halley не рухає вікна на весь екран, розгорнуті й у кластері --
+    // тоді під карткою з'являється його відповідь.
+    property var dragging: null // вікно, яке тягнуть: { id, title, icon, w, h }
+    property point dragAt: Qt.point(0, 0)
+    property int dropTarget: -1
+    property string moveError: ""
+
+    function moveWindow(win, target) {
+        const s = systems[target], n = (windows[target] ?? []).length;
+        const x = Math.round(home + s.gx * cell - win.w / 2 + n * 80);
+        const y = Math.round(homeY + s.gy * cell - win.h / 2 + n * 60);
+        moveError = "";
+        mover.command = ["halleyctl", "node", "move", "to", String(x), String(y), "id:" + win.id];
+        mover.running = true;
+    }
+
+    Process {
+        id: mover
+
+        stderr: StdioCollector {
+            onStreamFinished: {
+                if (text.trim())
+                    root.moveError = text.trim().split("\n").pop();
+            }
+        }
+        // список вікон -- заново, коли halley вже прийняв нове місце
+        onExited: code => {
+            if (code !== 0 && !root.moveError)
+                root.moveError = "halleyctl: помилка " + code;
+            nodes.running = true;
+        }
+    }
+
     // Сусід у напрямку на мапі; якщо там порожньо -- лишаємось
     function step(dx, dy) {
         const s = systems[selected];
@@ -81,7 +117,7 @@ Scope {
 
         interval: 300
         onTriggered: {
-            if (root.aiming >= 0 && !cardHover.hovered)
+            if (root.aiming >= 0 && !cardHover.hovered && !root.dragging)
                 root.selected = root.aiming;
         }
     }
@@ -90,6 +126,8 @@ Scope {
         if (!open)
             return;
         aimTimer.stop();
+        dragging = null;
+        moveError = "";
         selected = Math.max(0, systems.findIndex(s => s.n === current));
         currentRead.running = true;
         nodes.running = true;
@@ -100,6 +138,14 @@ Scope {
 
         function toggle(): void {
             root.toggle();
+        }
+        // Для скриптів і Січі: `etea-ipc orbit move <id вікна> <система 1..10>`
+        function move(id: int, system: int): void {
+            let win = null;
+            for (const list of root.windows)
+                win = win ?? Array.from(list ?? []).find(w => w.id === id) ?? null;
+            if (win && system >= 1 && system <= 10)
+                root.moveWindow(win, system - 1);
         }
     }
 
@@ -150,7 +196,9 @@ Scope {
                         found[best].push({
                             id: node.id,
                             title: node.title || app?.name || appId,
-                            icon: Quickshell.iconPath(app?.icon ?? appId, true)
+                            icon: Quickshell.iconPath(app?.icon ?? appId, true),
+                            w: node.width,
+                            h: node.height
                         });
                     }
                 }
@@ -248,6 +296,19 @@ Scope {
             readonly property real ox: mapLeft + sx // центр колонки gx = 0
             readonly property real oy: height / 2
 
+            // Яка зоря під точкою (для перетягування), -1 -- жодна
+            function starAt(p) {
+                let best = -1, bestDistance = 110;
+                root.systems.forEach((s, i) => {
+                    const d = Math.hypot(p.x - (ox + s.gx * sx), p.y - (oy + s.gy * sy));
+                    if (d < bestDistance) {
+                        bestDistance = d;
+                        best = i;
+                    }
+                });
+                return best;
+            }
+
             anchors.fill: parent
             opacity: panel.shown
 
@@ -308,7 +369,7 @@ Scope {
                     required property var modelData
                     required property int index
                     readonly property bool here: root.current === modelData.n
-                    readonly property bool lit: root.selected === index
+                    readonly property bool lit: root.selected === index || root.dropTarget === index
                     readonly property int count: (root.windows[index] ?? []).length
 
                     x: stage.ox + modelData.gx * stage.sx
@@ -558,8 +619,39 @@ Scope {
 
                                 anchors.fill: parent
                                 hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: root.focusWindow(row.modelData.id)
+                                cursorShape: root.dragging ? Qt.ClosedHandCursor : Qt.PointingHandCursor
+                                preventStealing: true
+
+                                property point pressedAt
+
+                                function stagePoint(mouse) {
+                                    return mapToItem(stage, mouse.x, mouse.y);
+                                }
+
+                                onPressed: mouse => pressedAt = Qt.point(mouse.x, mouse.y)
+                                onPositionChanged: mouse => {
+                                    if (!pressed)
+                                        return;
+                                    if (!root.dragging && Math.hypot(mouse.x - pressedAt.x, mouse.y - pressedAt.y) > 8)
+                                        root.dragging = row.modelData;
+                                    if (root.dragging) {
+                                        root.dragAt = stagePoint(mouse);
+                                        root.dropTarget = stage.starAt(root.dragAt);
+                                    }
+                                }
+                                onReleased: mouse => {
+                                    const win = root.dragging, target = root.dropTarget;
+                                    root.dragging = null;
+                                    root.dropTarget = -1;
+                                    if (!win)
+                                        root.focusWindow(row.modelData.id);
+                                    else if (target >= 0 && target !== root.selected)
+                                        root.moveWindow(win, target);
+                                }
+                                onCanceled: {
+                                    root.dragging = null;
+                                    root.dropTarget = -1;
+                                }
                             }
                         }
                     }
@@ -590,6 +682,51 @@ Scope {
                             onClicked: root.fly(root.chosen.n)
                         }
                     }
+
+                    Text {
+                        Layout.fillWidth: true
+                        visible: root.moveError !== "" || (root.windows[root.selected] ?? []).length > 0
+                        wrapMode: Text.WordWrap
+                        text: root.moveError ? "не перенеслось: " + root.moveError : "перетягни вікно на іншу зорю, щоб перенести його туди"
+                        color: root.moveError ? "#ff8a80" : Qt.alpha(Theme.text, 0.4)
+                        font.family: Theme.font
+                        font.pixelSize: 11
+                    }
+                }
+            }
+
+            // Вікно, яке тягнуть: значок і назва за курсором
+            Rectangle {
+                visible: root.dragging !== null
+                x: root.dragAt.x + 14
+                y: root.dragAt.y + 10
+                width: Math.min(360, ghostText.implicitWidth + 64)
+                height: 44
+                radius: 10
+                color: Qt.rgba(14 / 255, 16 / 255, 24 / 255, 0.95)
+                border.width: 1
+                border.color: root.dropTarget >= 0 && root.dropTarget !== root.selected ? root.systems[root.dropTarget].tint : Qt.alpha(Theme.text, 0.2)
+
+                Image {
+                    x: 8
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 28
+                    height: 28
+                    source: root.dragging?.icon ?? ""
+                    sourceSize: Qt.size(56, 56)
+                }
+
+                Text {
+                    id: ghostText
+
+                    x: 46
+                    width: parent.width - 54
+                    anchors.verticalCenter: parent.verticalCenter
+                    elide: Text.ElideRight
+                    text: root.dropTarget >= 0 && root.dropTarget !== root.selected ? "→ " + root.systems[root.dropTarget].name : (root.dragging?.title ?? "")
+                    color: Theme.text
+                    font.family: Theme.font
+                    font.pixelSize: 13
                 }
             }
         }
