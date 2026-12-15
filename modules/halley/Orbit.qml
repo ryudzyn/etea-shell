@@ -4,14 +4,14 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import qs.config
-import qs.modules.bar
 
-// «Орбіта» під halley: мапа 10 зоряних систем фону (nebula-config crew/halley/solar.frag),
-// розкладених так само, як вони лежать на полотні. Клік або цифра -- переліт туди
-// (`nebula-fly N`), клік по значку -- до самого вікна. Вікна розносимо по системах за
-// `halleyctl node list --json`: кожне належить найближчій. Під Hyprland не потрібна --
-// там Super+Tab відкриває планетну Орбіту (services/Planet.qml).
-// Відкриває halley-бінд Super+Tab: `etea-ipc orbit toggle`.
+// «Орбіта» під halley: зоряна мапа 10 систем фону (nebula-config crew/halley/solar.frag),
+// розкладених так само, як вони лежать на полотні, а праворуч -- картка вибраної системи:
+// живе прев'ю (той самий solar.frag, перекладений для Qt у crew/etea) і її вікна з назвами.
+// Клік по зорі, цифра або «летіти» -- переліт (`nebula-fly N`), клік по вікну -- до нього.
+// Вікна розносимо по системах за `halleyctl node list --json`: кожне належить найближчій.
+// Під Hyprland не потрібна -- там Super+Tab відкриває планетну Орбіту (services/Planet.qml).
+// Відкриває halley-бінд Super+Tab: `etea-ipc orbit toggle`. Макет: crew/halley/orbit-mockup.html.
 Scope {
     id: root
 
@@ -25,22 +25,20 @@ Scope {
     readonly property real home: 1280
     readonly property real homeY: 720
     readonly property real cell: 26000
+    // kind -- силует у shaders/orbit-star.frag; view -- ширина прев'ю в одиницях полотна
     readonly property var systems: [
-        { n: 1, name: "Сонячна", about: "дім", gx: 0, gy: 0, tint: "#ffd27a" },
-        { n: 2, name: "TRAPPIST-1", about: "червоний карлик, 7 планет", gx: 1, gy: 0, tint: "#ff6a4a" },
-        { n: 3, name: "Kepler-16", about: "планета двох сонць", gx: -1, gy: 0, tint: "#ffb066" },
-        { n: 4, name: "Альфа Центавра", about: "три зорі", gx: 0, gy: 1, tint: "#fff0c8" },
-        { n: 5, name: "Cygnus X-1", about: "чорна діра", gx: 0, gy: -1, tint: "#9ecbff" },
-        { n: 6, name: "PSR B1257+12", about: "пульсар", gx: 1, gy: 1, tint: "#c8b4ff" },
-        { n: 7, name: "Кільце M57", about: "планетарна туманність", gx: -1, gy: -1, tint: "#6fe0d0" },
-        { n: 8, name: "HL Тельця", about: "протопланетний диск", gx: 1, gy: -1, tint: "#ff9a5a" },
-        { n: 9, name: "55 Рака", about: "п'ять планет", gx: -1, gy: 1, tint: "#ffc870" },
-        { n: 10, name: "Бетельгейзе", about: "червоний надгігант", gx: 2, gy: 0, tint: "#ff5a3a" }
+        { n: 1, name: "Сонячна", about: "дім", gx: 0, gy: 0, tint: "#ffd27a", kind: 0, view: 24000 },
+        { n: 2, name: "TRAPPIST-1", about: "червоний карлик, 7 планет", gx: 1, gy: 0, tint: "#ff6a4a", kind: 1, view: 9000 },
+        { n: 3, name: "Kepler-16", about: "планета двох сонць", gx: -1, gy: 0, tint: "#ffb066", kind: 2, view: 9000 },
+        { n: 4, name: "Альфа Центавра", about: "три зорі", gx: 0, gy: 1, tint: "#fff0c8", kind: 3, view: 16000 },
+        { n: 5, name: "Cygnus X-1", about: "чорна діра", gx: 0, gy: -1, tint: "#9ecbff", kind: 4, view: 12000 },
+        { n: 6, name: "PSR B1257+12", about: "пульсар", gx: 1, gy: 1, tint: "#c8b4ff", kind: 5, view: 9000 },
+        { n: 7, name: "Кільце M57", about: "планетарна туманність", gx: -1, gy: -1, tint: "#6fe0d0", kind: 6, view: 9000 },
+        { n: 8, name: "HL Тельця", about: "протопланетний диск", gx: 1, gy: -1, tint: "#ff9a5a", kind: 7, view: 15000 },
+        { n: 9, name: "55 Рака", about: "п'ять планет", gx: -1, gy: 1, tint: "#ffc870", kind: 8, view: 12000 },
+        { n: 10, name: "Бетельгейзе", about: "червоний надгігант", gx: 2, gy: 0, tint: "#ff5a3a", kind: 9, view: 16000 }
     ]
-    readonly property int minX: -1
-    readonly property int minY: -1
-    readonly property int columns: 4
-    readonly property int rows: 3
+    readonly property var chosen: systems[selected]
 
     function toggle() {
         open = !open;
@@ -65,9 +63,33 @@ Scope {
             selected = i;
     }
 
+    // Наведення з наміром: система стає вибраною, лише якщо миша на ній затрималась, а
+    // поки курсор на картці -- вибір заморожений. Дорогою від зорі до картки миша
+    // пролітає над іншими системами, і картка не повинна на них перемикатись.
+    property int aiming: -1
+
+    function aim(i) {
+        aiming = i;
+        if (i >= 0 && i !== selected)
+            aimTimer.restart();
+        else
+            aimTimer.stop();
+    }
+
+    Timer {
+        id: aimTimer
+
+        interval: 300
+        onTriggered: {
+            if (root.aiming >= 0 && !cardHover.hovered)
+                root.selected = root.aiming;
+        }
+    }
+
     onOpenChanged: {
         if (!open)
             return;
+        aimTimer.stop();
         selected = Math.max(0, systems.findIndex(s => s.n === current));
         currentRead.running = true;
         nodes.running = true;
@@ -127,7 +149,7 @@ Scope {
                         const app = DesktopEntries.heuristicLookup(appId);
                         found[best].push({
                             id: node.id,
-                            title: node.title ?? "",
+                            title: node.title || app?.name || appId,
                             icon: Quickshell.iconPath(app?.icon ?? appId, true)
                         });
                     }
@@ -141,6 +163,7 @@ Scope {
         id: panel
 
         property real shown: root.open ? 1 : 0
+        property real time: 0
 
         screen: Quickshell.screens[0]
         visible: shown > 0.01
@@ -161,6 +184,14 @@ Scope {
             NumberAnimation { duration: Theme.launcherFade; easing.type: Easing.OutCubic }
         }
 
+        NumberAnimation on time {
+            running: panel.visible
+            from: 0
+            to: 3600
+            duration: 3600000
+            loops: Animation.Infinite
+        }
+
         onVisibleChanged: {
             if (visible)
                 keys.forceActiveFocus();
@@ -169,7 +200,7 @@ Scope {
         Rectangle {
             anchors.fill: parent
             color: Theme.launcherShade
-            opacity: panel.shown * 0.7
+            opacity: panel.shown * 0.72
 
             MouseArea {
                 anchors.fill: parent
@@ -189,7 +220,7 @@ Scope {
                 else if (event.key === Qt.Key_0)
                     root.fly(10);
                 else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space)
-                    root.fly(root.systems[root.selected].n);
+                    root.fly(root.chosen.n);
                 else if (event.key === Qt.Key_Left)
                     root.step(-1, 0);
                 else if (event.key === Qt.Key_Right)
@@ -204,15 +235,20 @@ Scope {
             }
         }
 
+        // Усе в пікселях 2560-широкого екрана, як у макеті
         Item {
-            id: map
+            id: stage
 
-            readonly property real tile: 300
-            readonly property real gap: 18
+            readonly property real sx: 400 // крок мапи між системами
+            readonly property real sy: 330
+            readonly property real cardGap: 380
+            readonly property real cardWidth: 560
+            readonly property real total: 3 * sx + cardGap + cardWidth
+            readonly property real mapLeft: (width - total) / 2
+            readonly property real ox: mapLeft + sx // центр колонки gx = 0
+            readonly property real oy: height / 2
 
-            width: root.columns * tile + (root.columns - 1) * gap
-            height: root.rows * tile * 0.72 + (root.rows - 1) * gap + 48
-            anchors.centerIn: parent
+            anchors.fill: parent
             opacity: panel.shown
 
             transform: Translate {
@@ -220,8 +256,10 @@ Scope {
             }
 
             Text {
+                x: stage.mapLeft - 120
+                y: stage.oy - stage.sy - 170
                 text: "ОРБІТА"
-                color: Theme.windowLit
+                color: root.systems[root.current - 1].tint
                 font.family: Theme.font
                 font.pixelSize: 13
                 font.weight: Font.Medium
@@ -229,176 +267,327 @@ Scope {
             }
 
             Text {
-                anchors.right: parent.right
+                x: stage.mapLeft - 120
+                width: stage.total + 240
+                y: stage.oy - stage.sy - 170
+                horizontalAlignment: Text.AlignRight
                 text: "1-0 або клік -- переліт · стрілки + Enter · Esc"
                 color: Qt.alpha(Theme.text, 0.45)
                 font.family: Theme.font
                 font.pixelSize: 11
             }
 
+            // Пунктир сузір'я між сусідніми системами
+            Canvas {
+                anchors.fill: parent
+                onWidthChanged: requestPaint()
+                onHeightChanged: requestPaint()
+                onPaint: {
+                    const ctx = getContext("2d");
+                    ctx.reset();
+                    ctx.strokeStyle = "rgba(143,168,216,0.16)";
+                    ctx.lineWidth = 1.5;
+                    ctx.setLineDash([6, 8]);
+                    for (const a of root.systems)
+                        for (const b of root.systems)
+                            if (a.n < b.n && Math.abs(a.gx - b.gx) + Math.abs(a.gy - b.gy) === 1) {
+                                ctx.beginPath();
+                                ctx.moveTo(stage.ox + a.gx * stage.sx, stage.oy + a.gy * stage.sy);
+                                ctx.lineTo(stage.ox + b.gx * stage.sx, stage.oy + b.gy * stage.sy);
+                                ctx.stroke();
+                            }
+                }
+            }
+
             Repeater {
                 model: root.systems
 
                 Item {
-                    id: tile
+                    id: sys
 
                     required property var modelData
                     required property int index
                     readonly property bool here: root.current === modelData.n
-                    readonly property bool chosen: root.selected === index || pointer.containsMouse
-                    readonly property var inside: root.windows[index] ?? []
+                    readonly property bool lit: root.selected === index
+                    readonly property int count: (root.windows[index] ?? []).length
 
-                    x: (modelData.gx - root.minX) * (map.tile + map.gap)
-                    y: 48 + (modelData.gy - root.minY) * (map.tile * 0.72 + map.gap)
-                    width: map.tile
-                    height: map.tile * 0.72
+                    x: stage.ox + modelData.gx * stage.sx
+                    y: stage.oy + modelData.gy * stage.sy
 
-                    HandCard {
-                        anchors.fill: parent
-                        seed: "orbit-" + tile.modelData.n
-                        rise: tile.chosen ? 0.12 : 0.04
-                        starSpacing: 140
-                        alive: panel.visible
-                    }
-
+                    // «Ти тут»: кільце, що дихає
                     Rectangle {
-                        anchors.fill: parent
-                        radius: 12
+                        visible: sys.here
+                        anchors.centerIn: parent
+                        width: 150
+                        height: 150
+                        radius: 75
                         color: "transparent"
-                        border.width: tile.here ? 2 : 1
-                        border.color: tile.here ? tile.modelData.tint : Qt.alpha(Theme.text, tile.chosen ? 0.35 : 0.08)
+                        border.width: 2
+                        border.color: sys.modelData.tint
 
-                        Behavior on border.color {
-                            ColorAnimation { duration: Theme.fast }
+                        SequentialAnimation on scale {
+                            running: sys.here && panel.visible
+                            loops: Animation.Infinite
+                            NumberAnimation { from: 1; to: 1.12; duration: 1200; easing.type: Easing.InOutSine }
+                            NumberAnimation { from: 1.12; to: 1; duration: 1200; easing.type: Easing.InOutSine }
+                        }
+
+                        SequentialAnimation on opacity {
+                            running: sys.here && panel.visible
+                            loops: Animation.Infinite
+                            NumberAnimation { from: 0.85; to: 0.3; duration: 1200; easing.type: Easing.InOutSine }
+                            NumberAnimation { from: 0.3; to: 0.85; duration: 1200; easing.type: Easing.InOutSine }
                         }
                     }
 
-                    MouseArea {
-                        id: pointer
+                    ShaderEffect {
+                        anchors.centerIn: parent
+                        width: 220
+                        height: 220
+                        scale: sys.lit || starHover.containsMouse ? 1.15 : 1
+                        property real time: panel.time
+                        property real kind: sys.modelData.kind
+                        property real lit: sys.lit ? 1 : 0
+                        property color tint: sys.modelData.tint
+                        fragmentShader: Qt.resolvedUrl("../../shaders/orbit-star.frag.qsb")
 
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: root.fly(tile.modelData.n)
-                    }
-
-                    // Зоря системи: світна цятка її кольору
-                    Rectangle {
-                        x: 18
-                        y: 20
-                        width: 22
-                        height: 22
-                        radius: 11
-                        color: tile.modelData.tint
-                        opacity: 0.95
-
-                        Rectangle {
-                            anchors.centerIn: parent
-                            width: 44
-                            height: 44
-                            radius: 22
-                            color: tile.modelData.tint
-                            opacity: 0.18
-                            z: -1
+                        Behavior on scale {
+                            NumberAnimation { duration: 200; easing.type: Easing.OutCubic }
                         }
                     }
 
                     Text {
-                        anchors.right: parent.right
-                        anchors.top: parent.top
-                        anchors.margins: 14
-                        text: tile.modelData.n === 10 ? "0" : String(tile.modelData.n)
-                        color: Qt.alpha(Theme.text, 0.4)
+                        x: 26
+                        y: -48
+                        text: sys.modelData.n === 10 ? "0" : String(sys.modelData.n)
+                        color: Qt.alpha(Theme.text, 0.45)
                         font.family: Theme.font
-                        font.pixelSize: 13
+                        font.pixelSize: 12
                     }
 
-                    ColumnLayout {
-                        x: 18
-                        y: 54
-                        width: parent.width - 36
+                    Column {
+                        x: -170
+                        y: 84
+                        width: 340
                         spacing: 2
 
                         Text {
-                            Layout.fillWidth: true
-                            text: tile.modelData.name
+                            width: parent.width
+                            horizontalAlignment: Text.AlignHCenter
+                            text: sys.modelData.name
                             color: Theme.text
-                            elide: Text.ElideRight
                             font.family: Theme.font
-                            font.pixelSize: 16
-                            font.weight: Font.Medium
+                            font.pixelSize: 17
+                            style: Text.Raised
+                            styleColor: "#000000"
                         }
 
                         Text {
-                            Layout.fillWidth: true
-                            text: tile.here ? tile.modelData.about + " · ти тут" : tile.modelData.about
-                            color: Qt.alpha(Theme.text, 0.55)
+                            width: parent.width
+                            horizontalAlignment: Text.AlignHCenter
                             elide: Text.ElideRight
+                            text: sys.modelData.about + (sys.here ? " · ти тут" : "") + (sys.count ? ` · вікон: ${sys.count}` : "")
+                            color: Qt.alpha(Theme.text, 0.55)
                             font.family: Theme.font
                             font.pixelSize: 11
                         }
                     }
 
-                    // Вікна біля цієї системи
-                    Row {
-                        anchors.left: parent.left
-                        anchors.bottom: parent.bottom
-                        anchors.margins: 16
-                        spacing: 6
+                    MouseArea {
+                        id: starHover
 
-                        Repeater {
-                            model: tile.inside.slice(0, 6)
+                        x: -80
+                        y: -80
+                        width: 160
+                        height: 160
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onEntered: root.aim(sys.index)
+                        onExited: {
+                            if (root.aiming === sys.index)
+                                root.aim(-1);
+                        }
+                        onClicked: root.fly(sys.modelData.n)
+                    }
+                }
+            }
 
-                            Item {
-                                id: win
+            // Картка вибраної системи
+            Rectangle {
+                id: card
 
-                                required property var modelData
+                x: stage.mapLeft + 3 * stage.sx + stage.cardGap
+                y: stage.oy - 400
+                width: stage.cardWidth
+                height: content.implicitHeight + 36
+                radius: 14
+                color: Qt.rgba(10 / 255, 12 / 255, 18 / 255, 0.94)
+                border.width: 1
+                border.color: Qt.alpha(Theme.text, 0.12)
 
-                                width: 32
-                                height: 32
+                HoverHandler {
+                    id: cardHover
+                }
 
-                                // Без значка -- перша літера назви
-                                Rectangle {
-                                    anchors.fill: parent
-                                    visible: !win.modelData.icon
-                                    radius: 8
-                                    color: Qt.alpha(Theme.text, 0.12)
+                // кліки по порожньому місцю картки не закривають «Орбіту»
+                MouseArea {
+                    anchors.fill: parent
+                }
 
-                                    Text {
-                                        anchors.centerIn: parent
-                                        text: (win.modelData.title || "?").charAt(0).toUpperCase()
-                                        color: Theme.text
-                                        font.family: Theme.font
-                                        font.pixelSize: 14
-                                    }
-                                }
+                ColumnLayout {
+                    id: content
 
-                                Image {
-                                    anchors.fill: parent
-                                    source: win.modelData.icon
-                                    sourceSize: Qt.size(56, 56)
-                                    smooth: true
-                                    opacity: iconPointer.containsMouse ? 1 : 0.85
-                                }
+                    x: 18
+                    y: 18
+                    width: parent.width - 36
+                    spacing: 10
 
-                                MouseArea {
-                                    id: iconPointer
+                    Rectangle {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 300
+                        radius: 10
+                        color: "#05060a"
+                        border.width: 1
+                        border.color: Qt.alpha(Theme.text, 0.08)
+                        clip: true
 
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: root.focusWindow(win.modelData.id)
-                                }
-                            }
+                        ShaderEffect {
+                            anchors.fill: parent
+                            anchors.margins: 1
+                            readonly property var centre: Qt.point(root.home + root.chosen.gx * root.cell, root.homeY + root.chosen.gy * root.cell)
+                            property real alpha: 1
+                            property real u_time: panel.time
+                            property real u_intensity: 1
+                            property point u_resolution: Qt.point(width, height)
+                            property point u_camera_center: centre
+                            property point u_camera_size: Qt.point(root.chosen.view, root.chosen.view * height / Math.max(1, width))
+                            property vector3d u_base_color: Qt.vector3d(5 / 255, 6 / 255, 10 / 255)
+                            property vector3d u_accent_color: Qt.vector3d(0x8f / 255, 0xa8 / 255, 0xd8 / 255)
+                            fragmentShader: Qt.resolvedUrl("../../shaders/solar.frag.qsb")
+                        }
+                    }
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Layout.topMargin: 4
+                        spacing: 10
+
+                        Text {
+                            text: root.chosen.name
+                            color: Theme.text
+                            font.family: Theme.font
+                            font.pixelSize: 20
+                            font.weight: Font.Medium
                         }
 
                         Text {
-                            visible: tile.inside.length > 6
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: "+" + (tile.inside.length - 6)
-                            color: Qt.alpha(Theme.text, 0.6)
+                            Layout.fillWidth: true
+                            elide: Text.ElideRight
+                            text: root.chosen.about + (root.chosen.n === root.current ? " · ти тут" : "")
+                            color: Qt.alpha(Theme.text, 0.55)
                             font.family: Theme.font
                             font.pixelSize: 12
+                        }
+                    }
+
+                    Text {
+                        visible: (root.windows[root.selected] ?? []).length === 0
+                        Layout.fillWidth: true
+                        Layout.margins: 8
+                        wrapMode: Text.WordWrap
+                        text: "тут поки порожньо -- відкрите після перельоту вікно ляже сюди"
+                        color: Qt.alpha(Theme.text, 0.55)
+                        font.family: Theme.font
+                        font.pixelSize: 12
+                    }
+
+                    Repeater {
+                        model: root.windows[root.selected] ?? []
+
+                        Rectangle {
+                            id: row
+
+                            required property var modelData
+
+                            Layout.fillWidth: true
+                            implicitHeight: 46
+                            radius: 8
+                            color: rowPointer.containsMouse ? Qt.alpha(Theme.text, 0.06) : "transparent"
+
+                            Rectangle {
+                                x: 8
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 32
+                                height: 32
+                                radius: 8
+                                visible: !row.modelData.icon
+                                color: Qt.alpha(Theme.text, 0.12)
+
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: (row.modelData.title || "?").charAt(0).toUpperCase()
+                                    color: Theme.text
+                                    font.family: Theme.font
+                                    font.pixelSize: 14
+                                }
+                            }
+
+                            Image {
+                                x: 8
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 32
+                                height: 32
+                                source: row.modelData.icon
+                                sourceSize: Qt.size(64, 64)
+                                smooth: true
+                            }
+
+                            Text {
+                                x: 52
+                                width: parent.width - 60
+                                anchors.verticalCenter: parent.verticalCenter
+                                elide: Text.ElideRight
+                                text: row.modelData.title
+                                color: Theme.text
+                                font.family: Theme.font
+                                font.pixelSize: 13
+                            }
+
+                            MouseArea {
+                                id: rowPointer
+
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: root.focusWindow(row.modelData.id)
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        Layout.fillWidth: true
+                        Layout.topMargin: 2
+                        implicitHeight: 42
+                        radius: 8
+                        color: goPointer.containsMouse ? Qt.alpha(Theme.text, 0.05) : "transparent"
+                        border.width: 1
+                        border.color: root.chosen.tint
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: "летіти · " + (root.chosen.n === 10 ? "0" : root.chosen.n)
+                            color: root.chosen.tint
+                            font.family: Theme.font
+                            font.pixelSize: 13
+                        }
+
+                        MouseArea {
+                            id: goPointer
+
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: root.fly(root.chosen.n)
                         }
                     }
                 }
