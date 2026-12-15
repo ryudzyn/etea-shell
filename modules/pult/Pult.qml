@@ -32,20 +32,43 @@ Scope {
     readonly property var tints: ["#ffd27a", "#ff6a4a", "#ffb066", "#fff0c8", "#9ecbff", "#c8b4ff", "#6fe0d0", "#ff9a5a", "#ffc870", "#ff5a3a"]
     readonly property string body: halley ? Planets.pages[(current - 1) % Planets.pages.length] : Theme.pageBody
     readonly property var spec: Planets.find(body)
-    readonly property color accent: halley ? tints[current - 1] : Theme.planet.light
+    readonly property color accent: Config.accent ? Config.accent : halley ? tints[current - 1] : Theme.planet.light
 
-    readonly property var items: [
+    // Усі пункти; які з них і в якому порядку -- Налаштування → Пульт (Config.pultItems)
+    readonly property var allItems: [
         { id: "user", icon: "fingerprint", label: "Я", sub: () => "працюю " + root.span(root.uptime) },
         { id: "system", icon: "cpu", label: "Система", sub: () => Math.round(Machine.cpu * 100) + "%" + (Machine.temperature > 0 ? ", " + Math.round(Machine.temperature) + " °C" : "") },
         { id: "music", icon: "music", label: "Музика", sub: () => Music.player?.trackTitle || "тиша" },
         { id: "weather", icon: "cloud-sun", label: "Погода", sub: () => Weather.known ? Math.round(Weather.temperature) + "°" : "—" },
         { id: "network", icon: "wifi-high", label: "Мережа", sub: () => root.link || "немає зв'язку" },
         { id: "launcher", icon: "apps", label: "Запуск", sub: () => "відкрити будь-що" },
-        { id: "wallpaper", icon: "image", label: "Шпалери", sub: () => Planets.deep.find(d => d.id === Config.deepSpace)?.name ?? "планети" },
+        { id: "palette", icon: "picker", label: "Палітра", sub: () => Config.accent ? (root.paletteName(Config.accent) || Config.accent) : "колір місця" },
         { id: "timer", icon: "timer", label: "Таймер", sub: () => Chrono.timerRunning ? "лишилось " + Chrono.clock(Math.ceil(Chrono.timerLeft)) : Focus.running ? (Focus.mode === "focus" ? "фокус " : "перерва ") + Chrono.clock(Focus.left) : Chrono.watchRunning ? "секундомір " + Chrono.clock(Chrono.elapsed) : Chrono.clock(Chrono.length) },
         { id: "calculator", icon: "keyboard", label: "Калькулятор", sub: () => root.calcLog.length ? "= " + root.calcLog[0].result : "порахувати" }
     ]
+    readonly property var items: {
+        const chosen = (Config.pultItems ?? []).map(id => allItems.find(item => item.id === id)).filter(item => item);
+        return chosen.length ? chosen : allItems;
+    }
     readonly property int count: items.length
+
+    // Палітри: один колір на весь ETEA (Config.accent); "" -- колір місця
+    readonly property var palettes: [
+        { name: "Марс", color: "#ff4a3a" },
+        { name: "Венера", color: "#e8c27a" },
+        { name: "Сонце", color: "#ffb060" },
+        { name: "Туманність", color: "#e07ab8" },
+        { name: "Галактика", color: "#b7a6e8" },
+        { name: "Нептун", color: "#6f92d6" },
+        { name: "Пульсар", color: "#8fc7e8" },
+        { name: "Аврора", color: "#6fe0c0" },
+        { name: "Енцелад", color: "#d2e8ff" },
+        { name: "Місяць", color: "#e6e1d8" }
+    ]
+
+    function paletteName(hex) {
+        return palettes.find(p => p.color.toLowerCase() === String(hex).toLowerCase())?.name ?? "";
+    }
     readonly property int selected: ((Math.round(index) % count) + count) % count
 
     // Шрифт з кирилицею (Poppins її не має)
@@ -182,7 +205,8 @@ Scope {
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Overlay
-        WlrLayershell.namespace: "etea:pult"
+        // З розмиттям -- інше ім'я шару: halley.rune і hyprland.lua вмикають blur саме для нього
+        WlrLayershell.namespace: Config.pultBlur ? "etea:pult-blur" : "etea:pult"
         WlrLayershell.keyboardFocus: root.open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
         anchors {
@@ -319,12 +343,13 @@ Scope {
                 anchors.fill: parent
                 gradient: Gradient {
                     orientation: Gradient.Horizontal
-                    GradientStop { position: 0.0; color: Qt.rgba(0, 0, 0, 0.12) }
-                    GradientStop { position: 0.15; color: Qt.rgba(0, 0, 0, 0.3) }
-                    GradientStop { position: 0.3; color: Qt.rgba(0, 0, 0, 0.88) }
-                    GradientStop { position: 0.45; color: Qt.rgba(0, 0, 0, 0.84) }
-                    GradientStop { position: 0.62; color: Qt.rgba(0, 0, 0, 0.35) }
-                    GradientStop { position: 0.8; color: Qt.rgba(0, 0, 0, 0) }
+                    // Наскільки темно -- Налаштування → Пульт (Config.pultShade)
+                    GradientStop { position: 0.0; color: Qt.rgba(0, 0, 0, 0.2 * Config.pultShade) }
+                    GradientStop { position: 0.15; color: Qt.rgba(0, 0, 0, 0.45 * Config.pultShade) }
+                    GradientStop { position: 0.3; color: Qt.rgba(0, 0, 0, 0.97 * Config.pultShade) }
+                    GradientStop { position: 0.55; color: Qt.rgba(0, 0, 0, 0.95 * Config.pultShade) }
+                    GradientStop { position: 0.72; color: Qt.rgba(0, 0, 0, 0.7 * Config.pultShade) }
+                    GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, 0.45 * Config.pultShade) }
                 }
             }
 
@@ -528,7 +553,7 @@ Scope {
 
                     transform: Translate { y: (1 - hero.shown) * (hero.on ? 24 : -24) * panel.s }
 
-                    sourceComponent: ({ user: userHero, system: systemHero, music: musicHero, weather: weatherHero, timer: timerHero, launcher: launcherHero, calculator: calcHero, network: networkHero, wallpaper: wallpaperHero })[modelData.id] ?? soonHero
+                    sourceComponent: ({ user: userHero, system: systemHero, music: musicHero, weather: weatherHero, timer: timerHero, launcher: launcherHero, calculator: calcHero, network: networkHero, palette: paletteHero })[modelData.id] ?? soonHero
                     onLoaded: item.entry = modelData
                 }
             }
@@ -575,8 +600,8 @@ Scope {
         }
 
         Component {
-            id: wallpaperHero
-            PultWallpaper { pult: root; s: panel.s }
+            id: paletteHero
+            PultPalette { pult: root; s: panel.s }
         }
 
         Component {

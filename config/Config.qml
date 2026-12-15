@@ -100,6 +100,14 @@ Singleton {
     property alias keyboardLayouts: saved.keyboardLayouts // like ["us", "fr"]; empty leaves Hyprland's config alone
     property alias focusMinutes: saved.focusMinutes // the focus timer's work time
     property alias restMinutes: saved.restMinutes // and its break
+    // Пульт (modules/pult): темрява фону 0..1, розмиття за ним, які пункти і в якому порядку,
+    // звуки, додаткові міста погоди і палітра ("" -- колір місця, інакше "#rrggbb" на весь ETEA)
+    property alias pultShade: saved.pultShade
+    property alias pultBlur: saved.pultBlur
+    property alias pultItems: saved.pultItems
+    property alias pultSounds: saved.pultSounds
+    property alias weatherCities: saved.weatherCities
+    property alias accent: saved.accent
 
     // Times written the way the clock setting asks, 12 or 24 hours. The big clocks leave out
     // AM/PM: their numerals are the drawing, the time of day reads from the sky anyway.
@@ -197,6 +205,12 @@ Singleton {
             property var keyboardLayouts: []
             property int focusMinutes: 25
             property int restMinutes: 5
+            property real pultShade: 0.9
+            property bool pultBlur: true
+            property var pultItems: ["user", "system", "music", "weather", "network", "launcher", "palette", "timer", "calculator"]
+            property bool pultSounds: true
+            property var weatherCities: []
+            property string accent: ""
             // kitty and Zen are see-through on their own and only need the blur
             property var glassApps: [
                 { class: "kitty" },

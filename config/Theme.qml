@@ -11,7 +11,9 @@ Singleton {
     readonly property var planet: {
         const spec = Planets.find(Config.preview || Config.deepSpace || pageBody);
         const surface = !Config.preview && spec.perPage ? spec.surfaces?.[pageBody] : null;
-        return surface ? Object.assign({}, spec, { light: surface.light, surface: surface }) : spec;
+        const base = surface ? Object.assign({}, spec, { light: surface.light, surface: surface }) : spec;
+        // Палітра (Пульт → Палітра): один колір замість світла планети на весь ETEA
+        return Config.accent ? Object.assign({}, base, { light: Config.accent }) : base;
     }
     // Стиль віджетів у "Пейзажах" -- свій у кожного світу (макети 2026-11-26): розпечене скло,
     // термощит, сірчаний туман, мапа, HUD марсохода, лід, гейзери, розколота кора, азотний іній,
