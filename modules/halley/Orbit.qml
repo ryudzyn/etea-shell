@@ -164,27 +164,46 @@ Scope {
         }
     }
 
+    // Вікна і кластери одним запуском: спершу `node list`, далі після рядка "@@" -- `cluster
+    // info` кожного кластера. Члени кластера в `node list` мають застарілі координати (там,
+    // де їх зібрали), тож для них беремо місце ядра кластера -- core_x/core_y дає наш патч
+    // nebula-config pkgs/halley/cluster-core-pos.patch; без нього лишаються старі координати.
     Process {
         id: nodes
 
-        command: ["halleyctl", "node", "list", "--json"]
+        command: ["sh", "-c", "halleyctl node list --json; for id in $(halleyctl cluster list --json 2>/dev/null | sed -n 's/^ *\"id\": \\([0-9]*\\),*$/\\1/p'); do echo '@@'; halleyctl cluster info id:$id --json; done"]
         stdout: StdioCollector {
             onStreamFinished: {
                 const found = root.systems.map(() => []);
+                const parts = text.split("\n@@\n");
                 let outputs = [];
                 try {
-                    outputs = JSON.parse(text);
+                    outputs = JSON.parse(parts[0]);
                 } catch (e) {
                     root.windows = found;
                     return;
+                }
+                const inCluster = {}; // id вікна -> { x, y, name }
+                for (const part of parts.slice(1)) {
+                    try {
+                        const info = JSON.parse(part);
+                        for (const member of info.members ?? [])
+                            inCluster[member.id] = {
+                                x: info.core_x ?? member.x,
+                                y: info.core_y ?? member.y,
+                                name: info.summary?.name ?? ""
+                            };
+                    } catch (e) {}
                 }
                 for (const output of outputs) {
                     for (const node of output.nodes ?? []) {
                         if (node.kind !== "Surface" || node.parent !== null)
                             continue;
+                        const cluster = inCluster[node.id];
+                        const nx = cluster ? cluster.x : node.x, ny = cluster ? cluster.y : node.y;
                         let best = 0, bestDistance = Infinity;
                         root.systems.forEach((s, i) => {
-                            const d = Math.hypot(node.x - (root.home + s.gx * root.cell), node.y - (root.homeY + s.gy * root.cell));
+                            const d = Math.hypot(nx - (root.home + s.gx * root.cell), ny - (root.homeY + s.gy * root.cell));
                             if (d < bestDistance) {
                                 bestDistance = d;
                                 best = i;
@@ -198,7 +217,8 @@ Scope {
                             title: node.title || app?.name || appId,
                             icon: Quickshell.iconPath(app?.icon ?? appId, true),
                             w: node.width,
-                            h: node.height
+                            h: node.height,
+                            cluster: cluster ? cluster.name : ""
                         });
                     }
                 }
@@ -608,7 +628,8 @@ Scope {
                                 width: parent.width - 60
                                 anchors.verticalCenter: parent.verticalCenter
                                 elide: Text.ElideRight
-                                text: row.modelData.title
+                                textFormat: Text.StyledText
+                                text: row.modelData.cluster ? `${row.modelData.title.replace(/&/g, "&amp;").replace(/</g, "&lt;")} <font color="#80ffffff">· кластер «${row.modelData.cluster}»</font>` : row.modelData.title
                                 color: Theme.text
                                 font.family: Theme.font
                                 font.pixelSize: 13
