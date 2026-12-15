@@ -41,7 +41,7 @@ Scope {
         { id: "weather", icon: "cloud-sun", label: "Погода", sub: () => Weather.known ? Math.round(Weather.temperature) + "°" : "—" },
         { id: "network", icon: "wifi-high", label: "Мережа", sub: () => root.link || "немає зв'язку" },
         { id: "launcher", icon: "apps", label: "Запуск", sub: () => "відкрити будь-що" },
-        { id: "wallpaper", icon: "image", label: "Шпалери", sub: () => "незабаром" },
+        { id: "wallpaper", icon: "image", label: "Шпалери", sub: () => Planets.deep.find(d => d.id === Config.deepSpace)?.name ?? "планети" },
         { id: "timer", icon: "timer", label: "Таймер", sub: () => Chrono.timerRunning ? "лишилось " + Chrono.clock(Math.ceil(Chrono.timerLeft)) : Focus.running ? (Focus.mode === "focus" ? "фокус " : "перерва ") + Chrono.clock(Focus.left) : Chrono.watchRunning ? "секундомір " + Chrono.clock(Chrono.elapsed) : Chrono.clock(Chrono.length) },
         { id: "calculator", icon: "keyboard", label: "Калькулятор", sub: () => root.calcLog.length ? "= " + root.calcLog[0].result : "порахувати" }
     ]
@@ -528,7 +528,7 @@ Scope {
 
                     transform: Translate { y: (1 - hero.shown) * (hero.on ? 24 : -24) * panel.s }
 
-                    sourceComponent: ({ user: userHero, system: systemHero, music: musicHero, weather: weatherHero, timer: timerHero, launcher: launcherHero, calculator: calcHero, network: networkHero })[modelData.id] ?? soonHero
+                    sourceComponent: ({ user: userHero, system: systemHero, music: musicHero, weather: weatherHero, timer: timerHero, launcher: launcherHero, calculator: calcHero, network: networkHero, wallpaper: wallpaperHero })[modelData.id] ?? soonHero
                     onLoaded: item.entry = modelData
                 }
             }
@@ -572,6 +572,11 @@ Scope {
         Component {
             id: networkHero
             PultNetwork { pult: root; s: panel.s }
+        }
+
+        Component {
+            id: wallpaperHero
+            PultWallpaper { pult: root; s: panel.s }
         }
 
         Component {
