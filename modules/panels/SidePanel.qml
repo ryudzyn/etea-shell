@@ -100,12 +100,33 @@ Scope {
                 tint: root.tint
             }
 
-            HandCard {
+            // Темне скло в мові Пульта (за ним розмиття: правило шару etea:panel-* у halley.rune
+            // і hyprland.lua) і сяючий хвилястий край з іскрами з того боку, що дивиться в екран
+            Rectangle {
                 anchors.fill: parent
-                seed: `panel-${root.side}`
-                tint: root.tint
-                rise: 0.06
-                radius: 0
+                radius: 22
+                color: Qt.rgba(0.025, 0.025, 0.035, 0.86)
+                border.width: 1
+                border.color: Qt.alpha(root.tint, 0.16)
+            }
+
+            ShaderEffect {
+                id: edge
+
+                property real time: 0
+                property vector2d resolution: Qt.vector2d(width, height)
+                property color tint: root.tint
+
+                x: root.side === "right" ? -width / 2 : card.width - width / 2
+                y: 18
+                width: 40
+                height: card.height - 36
+                fragmentShader: Qt.resolvedUrl("../../shaders/pult-edge.frag.qsb")
+
+                FrameAnimation {
+                    running: window.visible
+                    onTriggered: edge.time += frameTime
+                }
             }
 
             // The clipping edge sits a little outside the content, so the stars and ink

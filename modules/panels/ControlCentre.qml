@@ -8,6 +8,7 @@ import Quickshell.Services.UPower
 import Quickshell.Widgets
 import qs.config
 import qs.modules.bar
+import qs.modules.pult
 import qs.modules.bar.menus
 import qs.modules.notifications
 import qs.services
@@ -45,18 +46,16 @@ ColumnLayout {
         Column {
             Layout.fillWidth: true
 
-            Text {
+            GradientText {
                 text: root.battery?.isLaptopBattery ? `${Math.round(root.battery.percentage * 100)} %` : Config.time(new Date())
-                color: Theme.text
-                font.family: Theme.font
-                font.pixelSize: 34
-                font.weight: Font.Light
+                tint: Theme.windowLit
+                font.pixelSize: 40
             }
 
             Text {
                 text: UPower.onBattery ? Lang.t("Sur batterie") : Lang.t("Sur secteur")
                 color: Qt.alpha(Theme.text, 0.6)
-                font.family: Theme.font
+                font.family: "Montserrat"
                 font.pixelSize: 12
             }
         }
@@ -75,8 +74,10 @@ ColumnLayout {
 
                 Rectangle {
                     anchors.fill: parent
-                    radius: 0
-                    color: Qt.alpha(Theme.windowLit, pointer.containsMouse ? 0.18 : 0.08)
+                    radius: width / 2
+                    color: Qt.alpha(Theme.windowLit, pointer.containsMouse ? 0.18 : 0.06)
+                    border.width: 1
+                    border.color: Qt.alpha(Theme.windowLit, 0.2)
                 }
 
                 Icon {

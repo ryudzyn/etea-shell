@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.config
 import qs.modules.bar
+import qs.modules.pult
 
 // A section heading, with an optional action on the right.
 RowLayout {
@@ -16,18 +17,17 @@ RowLayout {
     Layout.fillWidth: true
     Layout.topMargin: 6
 
-    Star {
+    Spark {
         Layout.alignment: Qt.AlignVCenter
-        size: 5
-        lit: true
-        animated: false
+        size: 11
+        color: root.tint
     }
 
     Text {
         Layout.fillWidth: true
         text: root.text
         color: Theme.text
-        font.family: Theme.font
+        font.family: "Montserrat"
         font.pixelSize: 15
         font.weight: Font.Medium
     }

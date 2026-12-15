@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.config
 import qs.modules.bar
+import qs.modules.pult
 
 // A quick setting. When it's on, its star lights up and the tile fills with colour.
 Item {
@@ -29,16 +30,25 @@ Item {
         item: root
     }
 
+    // Мова Пульта: заокруглене скло; увімкнена -- залита кольором місця згори вниз
     Rectangle {
         anchors.fill: parent
-        radius: 0
-        color: Qt.alpha(root.tint, root.on ? 0.24 : pointer.containsMouse ? 0.12 : 0.07)
-        border.width: 1
-        border.color: Qt.alpha(root.tint, root.on ? 0.55 : 0.12)
-
-        Behavior on color {
-            ColorAnimation { duration: Theme.normal }
+        radius: 16
+        gradient: Gradient {
+            GradientStop { position: 0; color: Qt.alpha(root.tint, root.on ? 0.32 : pointer.containsMouse ? 0.1 : 0.05) }
+            GradientStop { position: 1; color: Qt.alpha(root.tint, root.on ? 0.14 : pointer.containsMouse ? 0.06 : 0.025) }
         }
+        border.width: 1
+        border.color: Qt.alpha(root.tint, root.on ? 0.6 : 0.12)
+    }
+
+    Spark {
+        visible: root.on
+        x: parent.width - width - 10
+        y: 10
+        size: 12
+        color: root.tint
+        glow: 0.9
     }
 
     StarRipple {
@@ -50,18 +60,6 @@ Item {
         y: 12
         width: 30
         height: 30
-
-        Star {
-            anchors.centerIn: parent
-            size: 19
-            lit: root.on
-            animated: false
-            opacity: root.on ? 0.55 : 0
-
-            Behavior on opacity {
-                NumberAnimation { duration: Theme.normal }
-            }
-        }
 
         Icon {
             anchors.centerIn: parent
@@ -81,7 +79,7 @@ Item {
             text: root.label
             elide: Text.ElideRight
             color: Theme.text
-            font.family: Theme.font
+            font.family: "Montserrat"
             font.pixelSize: 13
             font.weight: Font.Medium
         }
@@ -92,7 +90,7 @@ Item {
             text: root.detail
             elide: Text.ElideRight
             color: Qt.alpha(Theme.text, 0.6)
-            font.family: Theme.font
+            font.family: "Montserrat"
             font.pixelSize: 11
         }
     }
