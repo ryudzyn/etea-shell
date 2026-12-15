@@ -1,4 +1,5 @@
 import QtQuick
+import qs.config
 import qs.modules.bar
 import qs.services
 
@@ -13,6 +14,14 @@ Item {
 
     property real time: 0
     property string tab: "week"
+    property string chosen: "" // додаткове місто, яке дивимось ("" -- головне, з віджета столу)
+    property bool adding: false
+    readonly property var w: chosen ? other : Weather
+
+    WeatherPlace {
+        id: other
+        city: root.chosen
+    }
     property real nowMs: Date.now() // для дуги дня, щохвилини
 
     Timer {
@@ -23,8 +32,8 @@ Item {
     }
 
     readonly property var locale: Qt.locale("uk_UA")
-    readonly property var now: Weather.look(Weather.code, Weather.day)
-    readonly property int code: Weather.code
+    readonly property var now: Weather.look(root.w.code, root.w.day)
+    readonly property int code: root.w.code
     // Що малювати на небі за кодом погоди (WMO)
     readonly property real cloud: code === 0 ? 0.05 : code <= 2 ? 0.4 : code === 3 ? 0.85 : code === 45 || code === 48 ? 0.6 : 0.9
     readonly property real rain: (code >= 61 && code <= 67) || (code >= 80 && code <= 82) || code >= 95 ? 1 : code >= 51 && code <= 57 ? 0.45 : 0
@@ -44,22 +53,152 @@ Item {
         return Qt.formatTime(date, "HH:mm");
     }
 
+    // Міста: головне і додані; «+» -- додати, × на вибраному -- прибрати
+    Row {
+        id: cities
+
+        y: root.height * 0.035
+        spacing: 10 * root.s
+        z: 2
+
+        Repeater {
+            model: [""].concat(Config.weatherCities ?? [])
+
+            Rectangle {
+                id: chip
+
+                required property string modelData
+                readonly property bool on: root.chosen === modelData
+                width: chipLabel.width + (on && modelData ? 56 : 30) * root.s
+                height: 36 * root.s
+                radius: height / 2
+                color: on ? Qt.alpha(root.pult.accent, 0.2) : Qt.alpha("#ffffff", chipArea.containsMouse ? 0.08 : 0.03)
+                border.width: 1
+                border.color: on ? root.pult.accent : Qt.alpha("#ffffff", 0.15)
+
+                Text {
+                    id: chipLabel
+                    x: 15 * root.s
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: chip.modelData || (Weather.place || "тут")
+                    color: "#ffffff"
+                    font.family: "Montserrat"
+                    font.pixelSize: Math.round(15 * root.s)
+                }
+
+                MouseArea {
+                    id: chipArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.chosen = chip.modelData
+                }
+
+                Text {
+                    visible: chip.on && chip.modelData !== ""
+                    anchors.right: parent.right
+                    anchors.rightMargin: 12 * root.s
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "×"
+                    color: Qt.alpha("#ffffff", removeArea.containsMouse ? 1 : 0.5)
+                    font.family: "Montserrat"
+                    font.pixelSize: Math.round(18 * root.s)
+
+                    MouseArea {
+                        id: removeArea
+                        anchors.fill: parent
+                        anchors.margins: -6 * root.s
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            Config.weatherCities = (Config.weatherCities ?? []).filter(c => c !== chip.modelData);
+                            root.chosen = "";
+                        }
+                    }
+                }
+            }
+        }
+
+        Rectangle {
+            width: root.adding ? 220 * root.s : 36 * root.s
+            height: 36 * root.s
+            radius: height / 2
+            color: Qt.alpha("#ffffff", 0.03)
+            border.width: 1
+            border.color: root.adding ? root.pult.accent : Qt.alpha("#ffffff", 0.15)
+
+            Behavior on width {
+                NumberAnimation { duration: 200; easing.type: Easing.OutCubic }
+            }
+
+            Text {
+                visible: !root.adding
+                anchors.centerIn: parent
+                text: "+"
+                color: "#ffffff"
+                font.family: "Montserrat"
+                font.pixelSize: Math.round(20 * root.s)
+            }
+
+            TextInput {
+                id: newCity
+                visible: root.adding
+                anchors.fill: parent
+                anchors.leftMargin: 15 * root.s
+                anchors.rightMargin: 15 * root.s
+                verticalAlignment: TextInput.AlignVCenter
+                color: "#ffffff"
+                clip: true
+                font.family: "Montserrat"
+                font.pixelSize: Math.round(15 * root.s)
+                Keys.onReturnPressed: {
+                    const name = text.trim();
+                    if (name && !(Config.weatherCities ?? []).includes(name))
+                        Config.weatherCities = (Config.weatherCities ?? []).concat([name]);
+                    root.adding = false;
+                    if (name)
+                        root.chosen = name;
+                }
+                Keys.onEscapePressed: root.adding = false
+
+                Text {
+                    visible: !newCity.text
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "місто, Enter"
+                    color: Qt.alpha("#ffffff", 0.35)
+                    font: newCity.font
+                }
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                visible: !root.adding
+                cursorShape: Qt.PointingHandCursor
+                onClicked: {
+                    root.adding = true;
+                    newCity.text = "";
+                    newCity.forceActiveFocus();
+                }
+            }
+        }
+    }
+
     ShaderEffect {
         id: sky
 
         x: -90 * root.s
-        y: root.height * 0.02
+        y: root.height * 0.05
         width: root.width + 180 * root.s
         height: 560 * root.s
 
         property vector2d resolution: Qt.vector2d(width, height)
         property real time: root.time
-        property real day: Weather.day ? 1 : 0
-        property real cloud: Weather.known ? root.cloud : 0.3
-        property real rain: Weather.known ? root.rain : 0
-        property real snow: Weather.known ? root.snow : 0
-        property real storm: Weather.known ? root.storm : 0
-        property real fog: Weather.known ? root.fog : 0
+        property real day: root.w.day ? 1 : 0
+        property real cloud: root.w.known ? root.cloud : 0.3
+        property real rain: root.w.known ? root.rain : 0
+        property real snow: root.w.known ? root.snow : 0
+        property real storm: root.w.known ? root.storm : 0
+        property real fog: root.w.known ? root.fog : 0
         property color tint: root.pult.accent
 
         fragmentShader: Qt.resolvedUrl("../../shaders/pult-sky.frag.qsb")
@@ -74,14 +213,14 @@ Item {
 
         GradientText {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: Weather.known ? Math.round(Weather.temperature) + "°" : "…"
+            text: root.w.known ? Math.round(root.w.temperature) + "°" : "…"
             tint: root.pult.accent
             font.pixelSize: Math.round(150 * root.s)
         }
 
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: Weather.known ? root.now.label + (Weather.place ? " · " + Weather.place : "") : (Weather.failed || "дивлюсь на небо…")
+            text: root.w.known ? root.now.label + (root.w.place ? " · " + root.w.place : "") : (root.w.failed || "дивлюсь на небо…")
             color: "#ffffff"
             font.family: "Montserrat"
             font.weight: Font.Medium
@@ -90,8 +229,8 @@ Item {
 
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            visible: Weather.known
-            text: `відчувається як ${Math.round(Weather.feels)}° · вітер ${Math.round(Weather.wind / 3.6)} м/с · вологість ${Weather.humidity}%`
+            visible: root.w.known
+            text: `відчувається як ${Math.round(root.w.feels)}° · вітер ${Math.round(root.w.wind / 3.6)} м/с · вологість ${root.w.humidity}%`
             color: Qt.alpha("#ffffff", 0.6)
             font.family: "Montserrat"
             font.pixelSize: Math.round(17 * root.s)
@@ -107,9 +246,9 @@ Item {
         width: root.width
         height: 70 * root.s
 
-        readonly property real span: Math.max(1, Weather.sunset.getTime() - Weather.sunrise.getTime())
-        readonly property real along: Math.max(0, Math.min(1, (root.nowMs - Weather.sunrise.getTime()) / span))
-        readonly property bool up: root.nowMs > Weather.sunrise.getTime() && root.nowMs < Weather.sunset.getTime()
+        readonly property real span: Math.max(1, root.w.sunset.getTime() - root.w.sunrise.getTime())
+        readonly property real along: Math.max(0, Math.min(1, (root.nowMs - root.w.sunrise.getTime()) / span))
+        readonly property bool up: root.nowMs > root.w.sunrise.getTime() && root.nowMs < root.w.sunset.getTime()
         readonly property real inset: 150 * root.s
 
         Canvas {
@@ -157,7 +296,7 @@ Item {
         Text {
             anchors.left: parent.left
             anchors.bottom: parent.bottom
-            text: "схід " + root.clock(Weather.sunrise)
+            text: "схід " + root.clock(root.w.sunrise)
             color: Qt.alpha("#ffffff", 0.7)
             font.family: "Montserrat"
             font.pixelSize: Math.round(16 * root.s)
@@ -166,7 +305,7 @@ Item {
         Text {
             anchors.right: parent.right
             anchors.bottom: parent.bottom
-            text: "захід " + root.clock(Weather.sunset)
+            text: "захід " + root.clock(root.w.sunset)
             color: Qt.alpha("#ffffff", 0.7)
             font.family: "Montserrat"
             font.pixelSize: Math.round(16 * root.s)
@@ -183,7 +322,7 @@ Item {
         spacing: (root.width - 6 * 80 * root.s) / 5
 
         Repeater {
-            model: Weather.hours.slice(0, 6)
+            model: root.w.hours.slice(0, 6)
 
             Column {
                 required property var modelData
@@ -276,11 +415,11 @@ Item {
         spacing: 14 * root.s
         visible: root.tab === "week"
 
-        readonly property real coldest: Math.min(...Weather.days.map(d => d.low), 0)
-        readonly property real warmest: Math.max(...Weather.days.map(d => d.high), 1)
+        readonly property real coldest: Math.min(...root.w.days.map(d => d.low), 0)
+        readonly property real warmest: Math.max(...root.w.days.map(d => d.high), 1)
 
         Repeater {
-            model: Weather.days
+            model: root.w.days
 
             Item {
                 id: dayRow
@@ -346,8 +485,8 @@ Item {
 
                     // Сьогодні: іскра там, де температура зараз
                     Spark {
-                        visible: dayRow.index === 0 && Weather.known
-                        x: track.width * Math.max(0, Math.min(1, (Weather.temperature - week.coldest) / Math.max(1, week.warmest - week.coldest))) - width / 2
+                        visible: dayRow.index === 0 && root.w.known
+                        x: track.width * Math.max(0, Math.min(1, (root.w.temperature - week.coldest) / Math.max(1, week.warmest - week.coldest))) - width / 2
                         anchors.verticalCenter: parent.verticalCenter
                         size: 16 * root.s
                         glow: 0.9
