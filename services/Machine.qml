@@ -40,10 +40,10 @@ Singleton {
     Process {
         id: reader
 
-        command: ["sh", "-c", "grep '^cpu' /proc/stat; echo @; grep -E '^(MemTotal|MemAvailable):' /proc/meminfo; echo @; tail -n +3 /proc/net/dev; echo @; for zone in /sys/class/thermal/thermal_zone*; do echo \"$(cat \"$zone/type\") $(cat \"$zone/temp\")\"; done 2>/dev/null"]
+        command: ["sh", "-c", "grep '^cpu' /proc/stat; echo @; grep -E '^(MemTotal|MemAvailable):' /proc/meminfo; echo @; tail -n +3 /proc/net/dev; echo @; for zone in /sys/class/thermal/thermal_zone*; do echo \"$(cat \"$zone/type\") $(cat \"$zone/temp\")\"; done 2>/dev/null; echo @; for i in /sys/class/net/*; do [ -e \"$i/device\" ] && echo \"${i##*/}\"; done"]
         stdout: StdioCollector {
             onStreamFinished: {
-                const [cpuPart, memoryPart, netPart, heatPart] = text.split("@\n").map(part => part.trim().split("\n"));
+                const [cpuPart, memoryPart, netPart, heatPart, physicalPart] = text.split("@\n").map(part => part.trim().split("\n"));
 
                 const all = root.times(cpuPart[0]);
                 root.cpu = root.load(all, root.last) || root.cpu;
@@ -56,11 +56,13 @@ Singleton {
                 const value = line => Number(line.split(/\s+/)[1]);
                 root.memory = 1 - value(memoryPart[1]) / value(memoryPart[0]);
 
-                // Every interface but the loopback, added up
+                // Only real network cards, added up: a tunnel (Tailscale), a bridge (Docker,
+                // libvirt) or a veth carries the same bytes once more, so they'd count twice
+                const physical = (physicalPart ?? []).map(name => name.trim()).filter(name => name);
                 let received = 0, sent = 0;
                 for (const line of netPart) {
                     const [name, counters] = line.trim().split(":");
-                    if (!counters || name.trim() === "lo")
+                    if (!counters || name.trim() === "lo" || (physical.length && !physical.includes(name.trim())))
                         continue;
                     const fields = counters.trim().split(/\s+/).map(Number);
                     received += fields[0];

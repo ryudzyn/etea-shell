@@ -8,7 +8,7 @@ import qs.config
 ColumnLayout {
     id: root
 
-    readonly property var wifi: Networking.devices.values.find(device => device.networks !== undefined) ?? null
+    readonly property var wifi: Networking.devices.values.find(device => device.type === DeviceType.Wifi) ?? null
     readonly property var networks: (wifi?.networks.values ?? []).slice().sort((a, b) => b.connected - a.connected || b.signalStrength - a.signalStrength).slice(0, 7)
 
     readonly property color cardTint: Networking.wifiEnabled ? Theme.windowLit : "#a9a4ad"
@@ -51,8 +51,10 @@ ColumnLayout {
             wifi.scannerEnabled = false;
     }
 
+    // Без Wi-Fi адаптера (лише дріт) перемикача немає
     RowLayout {
         Layout.fillWidth: true
+        visible: root.wifi !== null
 
         Text {
             Layout.fillWidth: true
