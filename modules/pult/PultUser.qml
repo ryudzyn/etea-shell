@@ -280,6 +280,7 @@ Item {
                         shrink.stop();
                         root.pressedAt = button.index;
                         grow.restart();
+                        root.pult.sound("charge");
                     }
                     onReleased: {
                         if (!button.modelData.hold) {
@@ -288,8 +289,10 @@ Item {
                             return;
                         }
                         grow.stop();
-                        if (root.press < 1)
+                        if (root.press < 1) {
                             shrink.restart();
+                            root.pult.silence("charge");
+                        }
                     }
                 }
             }

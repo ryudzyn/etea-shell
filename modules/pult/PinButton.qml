@@ -39,6 +39,9 @@ Rectangle {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onClicked: root.pult.pin(root.item)
+        onClicked: {
+            root.pult.sound("click");
+            root.pult.pin(root.item);
+        }
     }
 }

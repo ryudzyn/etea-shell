@@ -29,6 +29,7 @@ Item {
     }
 
     function toggle() {
+        root.pult.sound("click");
         if (mode === "timer")
             Chrono.toggleTimer();
         else if (mode === "stopwatch")

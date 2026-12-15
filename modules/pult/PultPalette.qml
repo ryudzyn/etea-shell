@@ -25,7 +25,9 @@ Item {
         onTriggered: root.time += frameTime
     }
 
-    function pick(hex) {
+    function pick(hex, quiet) {
+        if (!quiet)
+            root.pult.sound("click"); // повзунок відтінку -- без клацання на кожен крок
         Config.accent = hex;
     }
 
@@ -284,7 +286,7 @@ Item {
                     const c = Qt.hsla(root.customHue, 0.75, 0.66, 1);
                     // #rrggbb: Config зберігає рядок
                     const hex = v => Math.round(v * 255).toString(16).padStart(2, "0");
-                    root.pick("#" + hex(c.r) + hex(c.g) + hex(c.b));
+                    root.pick("#" + hex(c.r) + hex(c.g) + hex(c.b), true);
                 }
                 onPressed: mouse => set(mouse.x)
                 onPositionChanged: mouse => set(mouse.x)

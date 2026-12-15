@@ -108,8 +108,25 @@ Scope {
         open = !open;
     }
 
+    // Звуки (Налаштування → Пульт → Звуки)
+    function sound(name) {
+        if (Config.pultSounds)
+            sounds.item?.play(name);
+    }
+
+    function silence(name) {
+        sounds.item?.stop(name);
+    }
+
+    Loader {
+        id: sounds
+        active: Config.pultSounds
+        source: "PultSounds.qml"
+    }
+
     // «Запуск» і «Калькулятор» забирають клавіатуру собі (поле пошуку); пішли з нього -- клавіші знову колесу
     onSelectedChanged: {
+        sound("tick");
         if (!["launcher", "calculator"].includes(items[selected].id))
             keys.forceActiveFocus();
     }
@@ -153,6 +170,7 @@ Scope {
     }
 
     onOpenChanged: {
+        sound(open ? "open" : "close");
         if (open) {
             pos = Math.round(index);
             facts.running = true;
