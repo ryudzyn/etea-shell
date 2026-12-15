@@ -4,6 +4,7 @@ import QtQuick.Shapes
 import Quickshell
 import Quickshell.Services.Pipewire
 import qs.modules.bar
+import qs.modules.widgets
 import qs.services
 
 // «Музика»: обкладинка -- куля-планета, а її кільце -- спектр того, що грає (cava через
@@ -19,11 +20,29 @@ Item {
     readonly property var sink: Pipewire.defaultAudioSink
     readonly property real volume: sink?.audio?.volume ?? 0
 
-    Component.onCompleted: Beat.join()
-    Component.onDestruction: Beat.leave()
+    property string tab: "volume"
+    // Куди може грати (виходи) і хто зараз грає (потоки програм)
+    readonly property var outputs: Pipewire.nodes.values.filter(node => node.isSink && !node.isStream && node.audio)
+    readonly property var streams: Pipewire.nodes.values.filter(node => node.isSink && node.isStream && node.audio)
+
+    Component.onCompleted: {
+        Beat.join();
+        Lyrics.join();
+    }
+    Component.onDestruction: {
+        Beat.leave();
+        Lyrics.leave();
+    }
 
     PwObjectTracker {
-        objects: [root.sink].filter(node => node)
+        objects: [root.sink].concat(root.outputs, root.streams).filter(node => node)
+    }
+
+    function nodeName(node) {
+        const name = node.properties?.["application.name"] || node.description || node.nickname || node.name || "?";
+        // «com.github.th-ch.youtube-music» → «Youtube music»
+        const tail = /^[a-z0-9]+(\.[a-z0-9_-]+){2,}$/i.test(name) ? name.split(".").pop().replace(/[-_]/g, " ") : name;
+        return tail.charAt(0).toUpperCase() + tail.slice(1);
     }
 
     // Куля з кільцем
@@ -224,15 +243,254 @@ Item {
         }
     }
 
+    // Вкладки
+    Row {
+        id: tabs
+
+        anchors.top: header.bottom
+        anchors.topMargin: 26 * root.s
+        spacing: 30 * root.s
+
+        Repeater {
+            model: [{ id: "volume", label: "Гучність" }, { id: "lyrics", label: "Текст" }, { id: "sound", label: "Звук" }]
+
+            Item {
+                required property var modelData
+                readonly property bool on: root.tab === modelData.id
+                width: tabLabel.width
+                height: tabLabel.height + 10 * root.s
+
+                Text {
+                    id: tabLabel
+                    text: parent.modelData.label
+                    color: Qt.alpha("#ffffff", parent.on ? 1 : 0.55)
+                    font.family: "Montserrat"
+                    font.weight: parent.on ? Font.Medium : Font.Normal
+                    font.pixelSize: Math.round(17 * root.s)
+                }
+
+                Rectangle {
+                    anchors.bottom: parent.bottom
+                    width: parent.width
+                    height: 2
+                    color: root.pult.accent
+                    opacity: parent.on ? 1 : 0
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    anchors.margins: -8 * root.s
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.tab = parent.modelData.id
+                }
+            }
+        }
+    }
+
+    // Текст: рядок, що співається, -- караоке; попередній і наступний тьмяніше
+    Column {
+        anchors.top: tabs.bottom
+        anchors.topMargin: 30 * root.s
+        width: header.width
+        spacing: 14 * root.s
+        visible: root.tab === "lyrics"
+
+        Text {
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
+            elide: Text.ElideRight
+            text: Lyrics.line(-1)
+            color: Qt.alpha("#ffffff", 0.35)
+            font.family: "Montserrat"
+            font.pixelSize: Math.round(19 * root.s)
+        }
+
+        KaraokeLine {
+            width: parent.width
+            visible: Lyrics.lookup === "found"
+            text: Lyrics.line(0)
+            progress: Lyrics.progress
+            resting: Lyrics.index < 0 || !Lyrics.line(0)
+            ink: "#ffffff"
+            light: root.pult.accent
+            size: Math.round(34 * root.s)
+        }
+
+        Text {
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
+            visible: Lyrics.lookup !== "found"
+            text: !root.player ? "нічого не грає" : Lyrics.lookup === "loading" ? "шукаю слова…" : Lyrics.lookup === "offline" ? "немає мережі" : "слів до цієї пісні не знайшлось"
+            color: Qt.alpha("#ffffff", 0.45)
+            font.family: "Montserrat"
+            font.pixelSize: Math.round(19 * root.s)
+        }
+
+        Text {
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
+            elide: Text.ElideRight
+            text: Lyrics.line(1)
+            color: Qt.alpha("#ffffff", 0.5)
+            font.family: "Montserrat"
+            font.pixelSize: Math.round(21 * root.s)
+        }
+
+        Text {
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
+            elide: Text.ElideRight
+            text: Lyrics.line(2)
+            color: Qt.alpha("#ffffff", 0.3)
+            font.family: "Montserrat"
+            font.pixelSize: Math.round(19 * root.s)
+        }
+    }
+
+    // Звук: куди грає (клік -- туди) і хто грає (гучність кожної програми)
+    Row {
+        anchors.top: tabs.bottom
+        anchors.topMargin: 26 * root.s
+        width: header.width
+        spacing: 30 * root.s
+        visible: root.tab === "sound"
+
+        Column {
+            width: (parent.width - parent.spacing) / 2
+            spacing: 6 * root.s
+
+            Text {
+                text: "Грає на"
+                color: Qt.alpha("#ffffff", 0.45)
+                font.family: "Montserrat"
+                font.pixelSize: Math.round(15 * root.s)
+            }
+
+            Repeater {
+                model: root.outputs
+
+                Item {
+                    id: out
+
+                    required property var modelData
+                    readonly property bool on: root.sink === modelData
+                    width: parent.width
+                    height: 36 * root.s
+
+                    Spark {
+                        anchors.verticalCenter: parent.verticalCenter
+                        size: (out.on ? 16 : 11) * root.s
+                        color: out.on ? root.pult.accent : Qt.alpha("#ffffff", 0.35)
+                        glow: out.on ? 0.9 : 0
+                    }
+
+                    Text {
+                        x: 28 * root.s
+                        width: parent.width - x
+                        anchors.verticalCenter: parent.verticalCenter
+                        elide: Text.ElideRight
+                        text: out.modelData.description || out.modelData.nickname || out.modelData.name
+                        color: Qt.alpha("#ffffff", out.on ? 1 : 0.7)
+                        font.family: "Montserrat"
+                        font.weight: out.on ? Font.Medium : Font.Normal
+                        font.pixelSize: Math.round(16 * root.s)
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: Pipewire.preferredDefaultAudioSink = out.modelData
+                    }
+                }
+            }
+        }
+
+        Column {
+            width: (parent.width - parent.spacing) / 2
+            spacing: 6 * root.s
+
+            Text {
+                text: root.streams.length ? "Звідки" : "Програми мовчать"
+                color: Qt.alpha("#ffffff", 0.45)
+                font.family: "Montserrat"
+                font.pixelSize: Math.round(15 * root.s)
+            }
+
+            Repeater {
+                model: root.streams
+
+                Item {
+                    id: app
+
+                    required property var modelData
+                    readonly property real level: modelData.audio?.volume ?? 0
+                    width: parent.width
+                    height: 44 * root.s
+
+                    Text {
+                        width: parent.width - 50 * root.s
+                        elide: Text.ElideRight
+                        text: root.nodeName(app.modelData)
+                        color: "#ffffff"
+                        font.family: "Montserrat"
+                        font.pixelSize: Math.round(15 * root.s)
+                    }
+
+                    Text {
+                        anchors.right: parent.right
+                        text: Math.round(app.level * 100)
+                        color: Qt.alpha("#ffffff", 0.55)
+                        font.family: "Montserrat"
+                        font.pixelSize: Math.round(14 * root.s)
+                    }
+
+                    Rectangle {
+                        id: track
+                        anchors.bottom: parent.bottom
+                        anchors.bottomMargin: 6 * root.s
+                        width: parent.width
+                        height: 2
+                        color: Qt.alpha("#ffffff", 0.12)
+
+                        Rectangle {
+                            width: parent.width * Math.min(1, app.level)
+                            height: 2
+                            color: root.pult.accent
+                        }
+
+                        Spark {
+                            x: parent.width * Math.min(1, app.level) - width / 2
+                            anchors.verticalCenter: parent.verticalCenter
+                            size: 14 * root.s
+                        }
+                    }
+
+                    MouseArea {
+                        anchors.fill: track
+                        anchors.margins: -10 * root.s
+                        cursorShape: Qt.PointingHandCursor
+                        function set(x) {
+                            if (app.modelData.audio)
+                                app.modelData.audio.volume = Math.max(0, Math.min(1, x / track.width));
+                        }
+                        onPressed: mouse => set(mouse.x)
+                        onPositionChanged: mouse => set(mouse.x)
+                    }
+                }
+            }
+        }
+    }
+
     // Гучність: дуга, ручка-іскра, велике число
     Item {
         id: volumeArc
 
-        anchors.top: header.bottom
-        anchors.topMargin: 44 * root.s
+        anchors.top: tabs.bottom
+        anchors.topMargin: 30 * root.s
         width: header.width
         height: 150 * root.s
         enabled: root.sink !== null
+        visible: root.tab === "volume"
 
         readonly property real cx: width / 2
         readonly property real rr: width * 0.75

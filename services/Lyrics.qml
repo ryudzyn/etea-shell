@@ -11,7 +11,16 @@ Singleton {
     id: root
 
     readonly property var player: Music.player
-    readonly property bool wanted: Desk.shown.includes("lyrics") && player !== null
+    property int listeners: 0 // others who want the words, like the Pult's Music
+    readonly property bool wanted: (Desk.shown.includes("lyrics") || listeners > 0) && player !== null
+
+    function join() {
+        listeners += 1;
+    }
+
+    function leave() {
+        listeners = Math.max(0, listeners - 1);
+    }
     readonly property string song: player ? `${player.trackArtist ?? ""}\n${player.trackTitle ?? ""}` : ""
 
     property var lines: [] // { time, text }, in order
