@@ -108,6 +108,7 @@ Singleton {
     property alias pultSounds: saved.pultSounds
     property alias weatherCities: saved.weatherCities
     property alias accent: saved.accent
+    property alias pultPinned: saved.pultPinned // винесене з Пульта на екран: [{ id, x, y }]
 
     // Times written the way the clock setting asks, 12 or 24 hours. The big clocks leave out
     // AM/PM: their numerals are the drawing, the time of day reads from the sky anyway.
@@ -211,6 +212,7 @@ Singleton {
             property bool pultSounds: true
             property var weatherCities: []
             property string accent: ""
+            property var pultPinned: []
             // kitty and Zen are see-through on their own and only need the blur
             property var glassApps: [
                 { class: "kitty" },

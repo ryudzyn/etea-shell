@@ -46,6 +46,15 @@ Item {
             Focus.reset();
     }
 
+    PinButton {
+        anchors.right: parent.right
+        y: root.height * 0.045
+        z: 3
+        pult: root.pult
+        s: root.s
+        item: "timer"
+    }
+
     // Режими
     Row {
         id: tabs

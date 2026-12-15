@@ -66,6 +66,28 @@ Scope {
         { name: "Місяць", color: "#e6e1d8" }
     ]
 
+    // Винести пункт на екран (картка поверх усього, PultFloat) або прибрати назад
+    function isPinned(id) {
+        return (Config.pultPinned ?? []).some(p => p.id === id);
+    }
+
+    function pin(id) {
+        if (isPinned(id))
+            Config.pultPinned = Config.pultPinned.filter(p => p.id !== id);
+        else
+            Config.pultPinned = (Config.pultPinned ?? []).concat([{ id: id, x: 60, y: 120 + (Config.pultPinned ?? []).length * 180 }]);
+    }
+
+    Instantiator {
+        model: Config.pultPinned ?? []
+
+        PultFloat {
+            required property var modelData
+            pin: modelData
+            pult: root
+        }
+    }
+
     function paletteName(hex) {
         return palettes.find(p => p.color.toLowerCase() === String(hex).toLowerCase())?.name ?? "";
     }

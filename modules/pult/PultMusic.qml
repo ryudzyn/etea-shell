@@ -45,6 +45,15 @@ Item {
         return tail.charAt(0).toUpperCase() + tail.slice(1);
     }
 
+    PinButton {
+        anchors.right: parent.right
+        y: root.height * 0.045
+        z: 3
+        pult: root.pult
+        s: root.s
+        item: "music"
+    }
+
     // Куля з кільцем
     Item {
         id: globe
