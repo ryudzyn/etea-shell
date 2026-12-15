@@ -14,6 +14,7 @@ import qs.modules.lock
 import qs.modules.osd
 import qs.modules.panels
 import qs.modules.polkit
+import qs.modules.pult
 import qs.modules.session
 import qs.modules.settings
 import qs.modules.sich
@@ -40,6 +41,7 @@ ShellRoot {
     Cheatsheet {}
     Deck {}
     Orbit {}
+    Pult {}
     Osd {}
     Clipboard {}
     Capture {}
