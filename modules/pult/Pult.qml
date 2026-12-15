@@ -60,6 +60,12 @@ Scope {
         open = !open;
     }
 
+    // «Запуск» забирає клавіатуру собі (поле пошуку); пішли з нього -- клавіші знову колесу
+    onSelectedChanged: {
+        if (items[selected].id !== "launcher")
+            keys.forceActiveFocus();
+    }
+
     function turn(steps) {
         index = Math.round(index) + steps;
     }
@@ -518,7 +524,7 @@ Scope {
 
                     transform: Translate { y: (1 - hero.shown) * (hero.on ? 24 : -24) * panel.s }
 
-                    sourceComponent: ({ user: userHero, system: systemHero, music: musicHero, weather: weatherHero, timer: timerHero })[modelData.id] ?? soonHero
+                    sourceComponent: ({ user: userHero, system: systemHero, music: musicHero, weather: weatherHero, timer: timerHero, launcher: launcherHero })[modelData.id] ?? soonHero
                     onLoaded: item.entry = modelData
                 }
             }
@@ -547,6 +553,11 @@ Scope {
         Component {
             id: timerHero
             PultTimer { pult: root; s: panel.s }
+        }
+
+        Component {
+            id: launcherHero
+            PultLauncher { pult: root; s: panel.s }
         }
 
         Component {
