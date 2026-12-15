@@ -518,7 +518,7 @@ Scope {
 
                     transform: Translate { y: (1 - hero.shown) * (hero.on ? 24 : -24) * panel.s }
 
-                    sourceComponent: ({ user: userHero, system: systemHero, music: musicHero })[modelData.id] ?? soonHero
+                    sourceComponent: ({ user: userHero, system: systemHero, music: musicHero, weather: weatherHero })[modelData.id] ?? soonHero
                     onLoaded: item.entry = modelData
                 }
             }
@@ -537,6 +537,11 @@ Scope {
         Component {
             id: musicHero
             PultMusic { pult: root; s: panel.s }
+        }
+
+        Component {
+            id: weatherHero
+            PultWeather { pult: root; s: panel.s }
         }
 
         Component {

@@ -14,6 +14,8 @@ Singleton {
     property int listeners: 0 // others who'd like the weather, like the logbook's sky
     readonly property bool wanted: Desk.shown.includes("weather") || listeners > 0
     property real lastAsked: 0
+    property string askedFor: "" // місто, для якого йде запит ("" -- за адресою)
+    property bool again: false // попросили, поки чекали відповіді: спитати ще раз після неї
     readonly property string city: Desk.entry("weather").city ?? ""
 
     property string place: "" // the name we show
@@ -23,6 +25,10 @@ Singleton {
     property int code: 0
     property bool day: true
     property var hours: [] // the next few hours: { time, temperature, code, day }
+    property real feels: 0 // how warm it feels, wind and damp included
+    property real wind: 0 // km/h
+    property int humidity: 0 // %
+    property var days: [] // today and the next six: { date, code, low, high }
     property string failed: ""
     property date sunrise: new Date(new Date().setHours(6, 0, 0, 0)) // until we know better
     property date sunset: new Date(new Date().setHours(18, 0, 0, 0))
@@ -56,11 +62,23 @@ Singleton {
         return { icon: "cloud", label: Lang.t("Nuageux"), tint: "#b4b8c8" };
     }
 
+    function askAgain() {
+        if (again && !locator.running && !forecast.running) {
+            again = false;
+            Qt.callLater(refresh);
+        }
+    }
+
     function refresh() {
-        if (!wanted || locator.running || forecast.running)
+        if (!wanted)
             return;
+        if (locator.running || forecast.running) {
+            again = true;
+            return;
+        }
         lastAsked = Date.now();
         failed = "";
+        askedFor = city;
         if (city) {
             locator.command = ["curl", "-sf", "--max-time", "15", "-G", "https://geocoding-api.open-meteo.com/v1/search", "--data-urlencode", `name=${city}`, "-d", "count=1", "-d", `language=${Lang.code}`];
         } else {
@@ -83,11 +101,16 @@ Singleton {
     Process {
         id: locator
 
+        onRunningChanged: root.askAgain()
         stdout: StdioCollector {
             onStreamFinished: {
+                // Місто змінилось, поки чекали (налаштування дочитались після старту): ця
+                // відповідь про інше, а новий запит уже чекає в again
+                if (root.askedFor !== root.city)
+                    return;
                 try {
                     const answer = JSON.parse(text);
-                    if (root.city) {
+                    if (root.askedFor) {
                         const found = answer.results?.[0];
                         if (!found)
                             throw new Error("unknown city");
@@ -109,7 +132,8 @@ Singleton {
     Process {
         id: forecast
 
-        command: root.spot ? ["curl", "-sf", "--max-time", "15", `https://api.open-meteo.com/v1/forecast?latitude=${root.spot.latitude}&longitude=${root.spot.longitude}&current=temperature_2m,weather_code,is_day&hourly=temperature_2m,weather_code,is_day&forecast_hours=7&daily=sunrise,sunset&forecast_days=1&timezone=auto`] : []
+        onRunningChanged: root.askAgain()
+        command: root.spot ? ["curl", "-sf", "--max-time", "15", `https://api.open-meteo.com/v1/forecast?latitude=${root.spot.latitude}&longitude=${root.spot.longitude}&current=temperature_2m,weather_code,is_day,apparent_temperature,relative_humidity_2m,wind_speed_10m&hourly=temperature_2m,weather_code,is_day&forecast_hours=7&daily=sunrise,sunset,weather_code,temperature_2m_max,temperature_2m_min&forecast_days=7&timezone=auto`] : []
         stdout: StdioCollector {
             onStreamFinished: {
                 try {
@@ -117,6 +141,9 @@ Singleton {
                     root.temperature = answer.current.temperature_2m;
                     root.code = answer.current.weather_code;
                     root.day = answer.current.is_day === 1;
+                    root.feels = answer.current.apparent_temperature ?? root.temperature;
+                    root.wind = answer.current.wind_speed_10m ?? 0;
+                    root.humidity = answer.current.relative_humidity_2m ?? 0;
                     const hourly = answer.hourly;
                     root.hours = hourly.time.slice(1).map((time, i) => ({
                         time: new Date(time),
@@ -129,6 +156,13 @@ Singleton {
                         root.sunrise = new Date(answer.daily.sunrise[0]);
                         root.sunset = new Date(answer.daily.sunset[0]);
                     }
+                    const daily = answer.daily ?? {};
+                    root.days = (daily.time ?? []).map((date, i) => ({
+                        date: new Date(date + "T12:00"),
+                        code: daily.weather_code?.[i] ?? 0,
+                        low: daily.temperature_2m_min?.[i] ?? 0,
+                        high: daily.temperature_2m_max?.[i] ?? 0
+                    }));
                     root.known = true;
                 } catch (error) {
                     root.failed = Lang.t("Pas de réseau.");
