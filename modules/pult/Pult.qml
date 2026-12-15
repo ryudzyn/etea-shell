@@ -21,6 +21,7 @@ Scope {
     property real pos: 0 // де колесо зараз (плавно доганяє index)
     property int current: 1 // система halley
     property real uptime: 0 // секунди
+    property string link: "" // назва з'єднання, яким іде інтернет ("" -- немає)
     property string calcText: "" // «Калькулятор»: вираз і журнал переживають перемикання пунктів
     property var calcLog: []
     property string previewWhat: "" // перегляд утримання: яка дія ("" -- немає)
@@ -38,7 +39,7 @@ Scope {
         { id: "system", icon: "cpu", label: "Система", sub: () => Math.round(Machine.cpu * 100) + "%" + (Machine.temperature > 0 ? ", " + Math.round(Machine.temperature) + " °C" : "") },
         { id: "music", icon: "music", label: "Музика", sub: () => Music.player?.trackTitle || "тиша" },
         { id: "weather", icon: "cloud-sun", label: "Погода", sub: () => Weather.known ? Math.round(Weather.temperature) + "°" : "—" },
-        { id: "network", icon: "wifi-high", label: "Мережа", sub: () => "незабаром" },
+        { id: "network", icon: "wifi-high", label: "Мережа", sub: () => root.link || "немає зв'язку" },
         { id: "launcher", icon: "apps", label: "Запуск", sub: () => "відкрити будь-що" },
         { id: "wallpaper", icon: "image", label: "Шпалери", sub: () => "незабаром" },
         { id: "timer", icon: "timer", label: "Таймер", sub: () => Chrono.timerRunning ? "лишилось " + Chrono.clock(Math.ceil(Chrono.timerLeft)) : Focus.running ? (Focus.mode === "focus" ? "фокус " : "перерва ") + Chrono.clock(Focus.left) : Chrono.watchRunning ? "секундомір " + Chrono.clock(Chrono.elapsed) : Chrono.clock(Chrono.length) },
@@ -141,10 +142,11 @@ Scope {
     Process {
         id: facts
 
-        command: ["sh", "-c", "cut -d' ' -f1 /proc/uptime; cat \"$HOME/.cache/nebula/fly-current\" 2>/dev/null || echo 1"]
+        command: ["sh", "-c", "cut -d' ' -f1 /proc/uptime; cat \"$HOME/.cache/nebula/fly-current\" 2>/dev/null || echo 1; dev=$(ip route show default 2>/dev/null | awk '{print $5; exit}'); [ -n \"$dev\" ] && nmcli -g GENERAL.CONNECTION device show \"$dev\" 2>/dev/null; true"]
         stdout: StdioCollector {
             onStreamFinished: {
-                const [up, sys] = text.trim().split("\n");
+                const [up, sys, link] = text.trim().split("\n");
+                root.link = link ?? "";
                 root.uptime = Number(up) || 0;
                 const n = parseInt(sys);
                 if (n >= 1 && n <= 10)
@@ -526,7 +528,7 @@ Scope {
 
                     transform: Translate { y: (1 - hero.shown) * (hero.on ? 24 : -24) * panel.s }
 
-                    sourceComponent: ({ user: userHero, system: systemHero, music: musicHero, weather: weatherHero, timer: timerHero, launcher: launcherHero, calculator: calcHero })[modelData.id] ?? soonHero
+                    sourceComponent: ({ user: userHero, system: systemHero, music: musicHero, weather: weatherHero, timer: timerHero, launcher: launcherHero, calculator: calcHero, network: networkHero })[modelData.id] ?? soonHero
                     onLoaded: item.entry = modelData
                 }
             }
@@ -565,6 +567,11 @@ Scope {
         Component {
             id: calcHero
             PultCalc { pult: root; s: panel.s }
+        }
+
+        Component {
+            id: networkHero
+            PultNetwork { pult: root; s: panel.s }
         }
 
         Component {
