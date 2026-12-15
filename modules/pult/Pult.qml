@@ -39,7 +39,7 @@ Scope {
         { id: "network", icon: "wifi-high", label: "Мережа", sub: () => "незабаром" },
         { id: "launcher", icon: "apps", label: "Запуск", sub: () => "відкрити будь-що" },
         { id: "wallpaper", icon: "image", label: "Шпалери", sub: () => "незабаром" },
-        { id: "timer", icon: "timer", label: "Таймер", sub: () => "05:00" },
+        { id: "timer", icon: "timer", label: "Таймер", sub: () => Chrono.timerRunning ? "лишилось " + Chrono.clock(Math.ceil(Chrono.timerLeft)) : Focus.running ? (Focus.mode === "focus" ? "фокус " : "перерва ") + Chrono.clock(Focus.left) : Chrono.watchRunning ? "секундомір " + Chrono.clock(Chrono.elapsed) : Chrono.clock(Chrono.length) },
         { id: "calculator", icon: "keyboard", label: "Калькулятор", sub: () => "незабаром" }
     ]
     readonly property int count: items.length
@@ -518,7 +518,7 @@ Scope {
 
                     transform: Translate { y: (1 - hero.shown) * (hero.on ? 24 : -24) * panel.s }
 
-                    sourceComponent: ({ user: userHero, system: systemHero, music: musicHero, weather: weatherHero })[modelData.id] ?? soonHero
+                    sourceComponent: ({ user: userHero, system: systemHero, music: musicHero, weather: weatherHero, timer: timerHero })[modelData.id] ?? soonHero
                     onLoaded: item.entry = modelData
                 }
             }
@@ -542,6 +542,11 @@ Scope {
         Component {
             id: weatherHero
             PultWeather { pult: root; s: panel.s }
+        }
+
+        Component {
+            id: timerHero
+            PultTimer { pult: root; s: panel.s }
         }
 
         Component {

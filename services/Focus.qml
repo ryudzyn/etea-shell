@@ -13,6 +13,7 @@ Singleton {
     readonly property int length: (mode === "focus" ? Config.focusMinutes : Config.restMinutes) * 60
     property int left: length
     property bool running: false
+    property int rounds: 0 // focus rounds finished since the shell started
     readonly property real done: 1 - left / length
 
     function toggle() {
@@ -49,6 +50,8 @@ Singleton {
     // When time's up, say so and get the next round ready
     function finish() {
         running = false;
+        if (mode === "focus")
+            rounds += 1;
         announcer.exec(["notify-send", "-a", Lang.t("Minuteur"), mode === "focus" ? Lang.t("Pause !") : Lang.t("On s'y remet"), mode === "focus" ? Lang.t("{0} minutes de concentration, bravo. Prends-en {1}.", Config.focusMinutes, Config.restMinutes) : Lang.t("La pause est finie.")]);
         setMode(mode === "focus" ? "rest" : "focus");
     }
