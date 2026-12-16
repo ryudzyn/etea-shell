@@ -35,9 +35,9 @@ Singleton {
 
     // Our stars: white when they shine, grey while they sleep
     readonly property color star: "#ffffff"
-    readonly property color starGlow: planet.light
+    readonly property color starGlow: lit
     readonly property color starAsleep: "#d8d2d4"
-    readonly property color link: planet.light
+    readonly property color link: lit
 
     // The bar floats just off the edge of the screen, at the top or the bottom
     readonly property bool barOnTop: Config.barPosition !== "bottom"
@@ -66,7 +66,12 @@ Singleton {
     readonly property int pageReveal: 90
 
     // The focused window catches the light, the others fall back into the shade
-    readonly property color windowLit: planet.light
+    // Світло місця, що перетікає: зміна палітри чи сторінки не стрибає, а розливається
+    property color lit: planet.light
+    Behavior on lit {
+        ColorAnimation { duration: 900; easing.type: Easing.InOutQuad }
+    }
+    readonly property color windowLit: lit
     readonly property real windowGlow: Config.windowGlow
     readonly property int windowGlowSize: Config.windowGlowSize
     readonly property int windowGlowPower: 4 // 1 is a flat band, 4 fades away like a star's halo

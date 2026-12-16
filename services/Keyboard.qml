@@ -16,15 +16,50 @@ Singleton {
     property string currentName: "" // "English (US)", as Hyprland names it
     property var known: [] // every layout xkb knows: { code, name }
     readonly property string code: layouts[current] ?? ""
+    // Під halley -- через `halleyctl keyboard` (патч Nebula pkgs/halley/keyboard-layout.patch)
+    readonly property bool halley: Quickshell.env("XDG_CURRENT_DESKTOP") === "Halley"
 
     signal switched()
 
     function next() {
-        switcher.exec(["hyprctl", "switchxkblayout", "all", "next"]);
+        if (halley)
+            halleyAsk(["next"]);
+        else
+            switcher.exec(["hyprctl", "switchxkblayout", "all", "next"]);
     }
 
     function select(index) {
-        switcher.exec(["hyprctl", "switchxkblayout", "all", String(index)]);
+        if (halley)
+            halleyAsk(["set", String(index)]);
+        else
+            switcher.exec(["hyprctl", "switchxkblayout", "all", String(index)]);
+    }
+
+    property var halleyPending: null // клік під час опитування: виконаємо одразу після нього
+
+    function halleyAsk(args) {
+        if (halleyReader.running) {
+            if (args.length)
+                halleyPending = args;
+            return;
+        }
+        halleyReader.command = ["halleyctl", "keyboard"].concat(args);
+        halleyReader.running = true;
+    }
+
+    // «1\tEnglish (US)\tUkrainian…»: номер активної, далі назви. Коди -- за назвами з evdev.lst
+    function halleyRead(text) {
+        const parts = text.trim().split("\t");
+        const active = parseInt(parts[0]);
+        if (isNaN(active) || parts.length < 2)
+            return;
+        const names = parts.slice(1);
+        const before = currentName;
+        layouts = names.map(name => known.find(layout => layout.name === name)?.code ?? name.slice(0, 2).toLowerCase());
+        current = active;
+        currentName = names[active] ?? "";
+        if (before && currentName !== before)
+            switched();
     }
 
     function choose(list) {
@@ -33,8 +68,8 @@ Singleton {
     }
 
     function apply() {
-        if (!Config.keyboardLayouts.length)
-            return;
+        if (!Config.keyboardLayouts.length || halley)
+            return; // під halley розкладки задає halley.rune
         applier.exec(["hyprctl", "eval", `hl.config({ input = { kb_layout = "${Config.keyboardLayouts.join(",")}" } })`]);
     }
 
@@ -88,6 +123,31 @@ Singleton {
         }
     }
 
+    Process {
+        id: halleyReader
+
+        command: ["halleyctl", "keyboard"]
+        stdout: StdioCollector {
+            onStreamFinished: root.halleyRead(text)
+        }
+        onExited: {
+            if (root.halleyPending) {
+                const args = root.halleyPending;
+                root.halleyPending = null;
+                Qt.callLater(() => root.halleyAsk(args));
+            }
+        }
+    }
+
+    // Alt+Shift перемикає в самому halley, подій про це немає -- питаємо щосекунди
+    Timer {
+        running: root.halley
+        repeat: true
+        triggeredOnStart: true
+        interval: 1000
+        onTriggered: root.halleyAsk([])
+    }
+
     // The names behind the codes, from xkb's own list
     FileView {
         path: "/usr/share/X11/xkb/rules/evdev.lst"
@@ -108,6 +168,8 @@ Singleton {
     }
 
     Component.onCompleted: {
+        if (halley)
+            return;
         apply();
         reader.running = true;
     }

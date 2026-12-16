@@ -20,7 +20,10 @@ Item {
     property int current: 1
     property date now: new Date()
 
-    readonly property color accent: Config.accent ? Config.accent : halley ? tints[current - 1] : Theme.planet.light
+    property color accent: Config.accent ? Config.accent : halley ? tints[current - 1] : Theme.planet.light
+    Behavior on accent {
+        ColorAnimation { duration: 900; easing.type: Easing.InOutQuad }
+    }
     readonly property string place: halley ? systems[current - 1] : Theme.planet.name ?? ""
     readonly property var sink: Pipewire.defaultAudioSink
     readonly property real s: Theme.barScale
@@ -158,6 +161,49 @@ Item {
 
         Tray {
             anchors.verticalCenter: parent.verticalCenter
+        }
+
+        // Мова: клік -- наступна, правий клік -- вибір (меню бару, як у звичайному стилі)
+        Item {
+            id: language
+
+            anchors.verticalCenter: parent.verticalCenter
+            visible: Keyboard.layouts.length > 1
+            width: languageLabel.width + 16 * root.s
+            height: 26 * root.s
+
+            Rectangle {
+                anchors.fill: parent
+                radius: height / 2
+                color: Qt.alpha(root.accent, languageArea.containsMouse ? 0.22 : 0.1)
+                border.width: 1
+                border.color: Qt.alpha(root.accent, 0.45)
+            }
+
+            Text {
+                id: languageLabel
+                anchors.centerIn: parent
+                text: Keyboard.code.toUpperCase()
+                color: "#ffffff"
+                font.family: "Montserrat"
+                font.weight: Font.DemiBold
+                font.pixelSize: Math.round(12 * root.s)
+                font.letterSpacing: 1
+            }
+
+            MouseArea {
+                id: languageArea
+                anchors.fill: parent
+                hoverEnabled: true
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                cursorShape: Qt.PointingHandCursor
+                onClicked: mouse => {
+                    if (mouse.button === Qt.RightButton)
+                        Menus.toggle("keyboard", language.mapToItem(null, language.width / 2, 0).x);
+                    else
+                        Keyboard.next();
+                }
+            }
         }
 
         Item {

@@ -33,7 +33,10 @@ Scope {
     readonly property var tints: ["#ffd27a", "#ff6a4a", "#ffb066", "#fff0c8", "#9ecbff", "#c8b4ff", "#6fe0d0", "#ff9a5a", "#ffc870", "#ff5a3a"]
     readonly property string body: halley ? Planets.pages[(current - 1) % Planets.pages.length] : Theme.pageBody
     readonly property var spec: Planets.find(body)
-    readonly property color accent: Config.accent ? Config.accent : halley ? tints[current - 1] : Theme.planet.light
+    property color accent: Config.accent ? Config.accent : halley ? tints[current - 1] : Theme.planet.light
+    Behavior on accent {
+        ColorAnimation { duration: 900; easing.type: Easing.InOutQuad }
+    }
 
     // Усі пункти; які з них і в якому порядку -- Налаштування → Пульт (Config.pultItems)
     readonly property var allItems: [
@@ -81,21 +84,56 @@ Scope {
 
     // Фон halley у тон палітри: halley.rune підключає ~/.config/etea/halley-palette.rune
     // (gather без псевдоніма -- значення звідти перекривають блок background:, а без файлу
-    // лишається як у halley.rune). Пишемо, коли палітра вляглася, і лише якщо змінилось.
+    // лишається як у halley.rune). Коли палітра вляглась -- кілька кроків від старого кольору
+    // до нового, кожен -- запис файлу і `halleyctl reload`, щоб фон перетікав, а не стрибав.
+    readonly property color halleyDefault: "#8fa8d8" // accent-colour у halley.rune
+    property color halleyShown: halleyDefault // що зараз на фоні
+    property color halleyFrom: halleyDefault
+    property color halleyTo: halleyDefault
+    property int halleyStep: 0
+    readonly property int halleySteps: 5
+
     function halleyPalette() {
         if (!halley)
             return;
+        halleyFrom = halleyShown;
+        halleyTo = Config.accent ? Config.accent : halleyDefault;
+        halleyStep = 0;
+        halleyTick.restart();
+    }
+
+    function writeHalley(accent, plain) {
         const lines = ["# Пише ETEA (Пульт → Палітра). Руками не правити: перезапишеться."];
-        if (Config.accent) {
-            const a = Qt.color(Config.accent), deep = Qt.color("#05060a");
+        if (plain) {
+            lines.push("# Колір місця: фон halley такий, як у halley.rune.");
+        } else {
+            const a = Qt.color(accent), deep = Qt.color("#05060a");
             const hex = v => Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16).padStart(2, "0");
             const mix = (x, y) => x * 0.93 + y * 0.07; // тло -- ледь підфарбоване палітрою
-            lines.push("background:", `  accent-colour "${Config.accent}"`, `  colour "#${hex(mix(deep.r, a.r))}${hex(mix(deep.g, a.g))}${hex(mix(deep.b, a.b))}"`, "end");
-        } else {
-            lines.push("# Колір місця: фон halley такий, як у halley.rune.");
+            lines.push("background:", `  accent-colour "#${hex(a.r)}${hex(a.g)}${hex(a.b)}"`, `  colour "#${hex(mix(deep.r, a.r))}${hex(mix(deep.g, a.g))}${hex(mix(deep.b, a.b))}"`, "end");
         }
         paletteWriter.command = ["sh", "-c", 'f="$HOME/.config/etea/halley-palette.rune"; mkdir -p "${f%/*}"; [ "$(cat "$f" 2>/dev/null)" = "$1" ] && exit 0; printf "%s\n" "$1" > "$f" && halleyctl reload >/dev/null 2>&1', "-", lines.join("\n")];
         paletteWriter.running = true;
+    }
+
+    Timer {
+        id: halleyTick
+
+        interval: 180
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: {
+            if (paletteWriter.running)
+                return; // попередній крок ще пишеться
+            root.halleyStep += 1;
+            const k = root.halleyStep / root.halleySteps;
+            const c = Qt.rgba(root.halleyFrom.r + (root.halleyTo.r - root.halleyFrom.r) * k, root.halleyFrom.g + (root.halleyTo.g - root.halleyFrom.g) * k, root.halleyFrom.b + (root.halleyTo.b - root.halleyFrom.b) * k, 1);
+            root.halleyShown = c;
+            const last = root.halleyStep >= root.halleySteps;
+            root.writeHalley(c, last && !Config.accent);
+            if (last)
+                stop();
+        }
     }
 
     Process {
@@ -116,7 +154,12 @@ Scope {
         }
     }
 
-    Component.onCompleted: paletteSettle.restart()
+    // На старті -- одразу потрібний стан, без переходу
+    Component.onCompleted: {
+        halleyShown = Config.accent ? Config.accent : halleyDefault;
+        if (halley)
+            writeHalley(halleyShown, !Config.accent);
+    }
 
     Instantiator {
         model: Config.pultPinned ?? []
