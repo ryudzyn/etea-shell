@@ -132,7 +132,7 @@ Item {
                 }
 
                 Text {
-                    text: Config.accent ? "на весь ETEA: бар, вікна, сяйва, Пульт" : "як система halley чи планета сторінки"
+                    text: Config.accent ? (root.pult.halley ? "на весь ETEA і фон полотна halley" : "на весь ETEA: бар, вікна, сяйва, Пульт") : "як система halley чи планета сторінки"
                     color: Qt.alpha("#ffffff", 0.6)
                     font.family: "Montserrat"
                     font.pixelSize: Math.round(16 * root.s)

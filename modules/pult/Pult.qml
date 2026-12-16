@@ -79,6 +79,45 @@ Scope {
             Config.pultPinned = (Config.pultPinned ?? []).concat([{ id: id, x: 60, y: 120 + (Config.pultPinned ?? []).length * 180 }]);
     }
 
+    // Фон halley у тон палітри: halley.rune підключає ~/.config/etea/halley-palette.rune
+    // (gather без псевдоніма -- значення звідти перекривають блок background:, а без файлу
+    // лишається як у halley.rune). Пишемо, коли палітра вляглася, і лише якщо змінилось.
+    function halleyPalette() {
+        if (!halley)
+            return;
+        const lines = ["# Пише ETEA (Пульт → Палітра). Руками не правити: перезапишеться."];
+        if (Config.accent) {
+            const a = Qt.color(Config.accent), deep = Qt.color("#05060a");
+            const hex = v => Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16).padStart(2, "0");
+            const mix = (x, y) => x * 0.93 + y * 0.07; // тло -- ледь підфарбоване палітрою
+            lines.push("background:", `  accent-colour "${Config.accent}"`, `  colour "#${hex(mix(deep.r, a.r))}${hex(mix(deep.g, a.g))}${hex(mix(deep.b, a.b))}"`, "end");
+        } else {
+            lines.push("# Колір місця: фон halley такий, як у halley.rune.");
+        }
+        paletteWriter.command = ["sh", "-c", 'f="$HOME/.config/etea/halley-palette.rune"; mkdir -p "${f%/*}"; [ "$(cat "$f" 2>/dev/null)" = "$1" ] && exit 0; printf "%s\n" "$1" > "$f" && halleyctl reload >/dev/null 2>&1', "-", lines.join("\n")];
+        paletteWriter.running = true;
+    }
+
+    Process {
+        id: paletteWriter
+    }
+
+    Timer {
+        id: paletteSettle
+        interval: 600
+        onTriggered: root.halleyPalette()
+    }
+
+    Connections {
+        target: Config
+
+        function onAccentChanged() {
+            paletteSettle.restart();
+        }
+    }
+
+    Component.onCompleted: paletteSettle.restart()
+
     Instantiator {
         model: Config.pultPinned ?? []
 
