@@ -100,7 +100,14 @@ Item {
         return out;
     }
 
-    Component.onCompleted: field.forceActiveFocus()
+    Component.onCompleted: {
+        // Почали друкувати на іншому пункті: ті літери -- початок пошуку
+        if (root.pult.launcherSeed) {
+            field.text = root.pult.launcherSeed;
+            root.pult.launcherSeed = "";
+        }
+        field.forceActiveFocus();
+    }
 
     GradientText {
         id: title

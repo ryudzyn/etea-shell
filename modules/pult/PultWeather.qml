@@ -512,8 +512,19 @@ Item {
         anchors.top: tabs.bottom
         anchors.topMargin: 22 * root.s
         width: root.width
-        height: grid.y + grid.height
+        height: dayTasks.y + dayTasks.height
         visible: root.tab === "calendar"
+
+        property int picked: today.getDate() // вибраний день цього місяця
+        // «2026-12-15» для числа цього місяця -- так задачі хабу пишуть термін
+        function key(number) {
+            return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(number).padStart(2, "0")}`;
+        }
+        // Невиконані задачі з терміном на цей день (Tasks, ті самі, що в журналі)
+        function tasksOn(number) {
+            const day = key(number);
+            return Tasks.allCards.filter(card => card.due === day && !card.done);
+        }
 
         readonly property date today: new Date()
         readonly property date first: new Date(today.getFullYear(), today.getMonth(), 1)
@@ -564,8 +575,40 @@ Item {
                     required property int index
                     readonly property int number: index - calendar.lead + 1
                     readonly property bool isToday: number === calendar.today.getDate()
+                    readonly property bool isPicked: number === calendar.picked && !isToday
+                    readonly property int busy: number >= 1 ? calendar.tasksOn(number).length : 0
                     width: calendar.cell
                     height: 40 * root.s
+
+                    Rectangle {
+                        anchors.centerIn: parent
+                        visible: parent.isPicked
+                        width: 36 * root.s
+                        height: width
+                        radius: width / 2
+                        color: "transparent"
+                        border.width: 1
+                        border.color: Qt.alpha("#ffffff", 0.35)
+                    }
+
+                    // Крапка: на цей день є задачі
+                    Rectangle {
+                        visible: parent.busy > 0
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        anchors.bottom: parent.bottom
+                        anchors.bottomMargin: 1
+                        width: 5 * root.s
+                        height: width
+                        radius: width / 2
+                        color: root.pult.accent
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        enabled: parent.number >= 1
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: calendar.picked = parent.number
+                    }
 
                     Rectangle {
                         anchors.centerIn: parent
@@ -592,6 +635,49 @@ Item {
                         color: parent.isToday ? "#ffffff" : Qt.alpha("#ffffff", (parent.index % 7) >= 5 ? 0.55 : 0.8)
                         font.family: "Montserrat"
                         font.weight: parent.isToday ? Font.DemiBold : Font.Normal
+                        font.pixelSize: Math.round(16 * root.s)
+                    }
+                }
+            }
+        }
+
+        // Задачі вибраного дня
+        Column {
+            id: dayTasks
+
+            anchors.top: grid.bottom
+            anchors.topMargin: 16 * root.s
+            width: parent.width
+            spacing: 8 * root.s
+
+            readonly property var list: calendar.tasksOn(calendar.picked)
+
+            Text {
+                text: (calendar.picked === calendar.today.getDate() ? "Сьогодні" : calendar.picked + " " + root.locale.monthName(calendar.today.getMonth(), Locale.LongFormat)) + (dayTasks.list.length ? "" : " -- задач із терміном немає")
+                color: Qt.alpha("#ffffff", 0.55)
+                font.family: "Montserrat"
+                font.pixelSize: Math.round(15 * root.s)
+            }
+
+            Repeater {
+                model: dayTasks.list.slice(0, 4)
+
+                Row {
+                    required property var modelData
+                    spacing: 12 * root.s
+
+                    Spark {
+                        anchors.verticalCenter: parent.verticalCenter
+                        size: 12 * root.s
+                        color: modelData.doing ? root.pult.accent : Qt.alpha("#ffffff", 0.5)
+                    }
+
+                    Text {
+                        width: dayTasks.width - 30 * root.s
+                        elide: Text.ElideRight
+                        text: modelData.text
+                        color: "#ffffff"
+                        font.family: "Montserrat"
                         font.pixelSize: Math.round(16 * root.s)
                     }
                 }

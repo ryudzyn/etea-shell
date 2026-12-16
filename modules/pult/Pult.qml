@@ -22,6 +22,7 @@ Scope {
     property int current: 1 // система halley
     property real uptime: 0 // секунди
     property string link: "" // назва з'єднання, яким іде інтернет ("" -- немає)
+    property string launcherSeed: "" // надруковане на іншому пункті: «Запуск» підхопить
     property string calcText: "" // «Калькулятор»: вираз і журнал переживають перемикання пунктів
     property var calcLog: []
     property string previewWhat: "" // перегляд утримання: яка дія ("" -- немає)
@@ -291,12 +292,17 @@ Scope {
             Keys.onPressed: event => {
                 if (event.key === Qt.Key_Escape)
                     root.open = false;
-                else if (event.key === Qt.Key_Down || event.key === Qt.Key_Tab || event.key === Qt.Key_J)
+                else if (event.key === Qt.Key_Down || event.key === Qt.Key_Tab)
                     root.turn(1);
-                else if (event.key === Qt.Key_Up || event.key === Qt.Key_Backtab || event.key === Qt.Key_K)
+                else if (event.key === Qt.Key_Up || event.key === Qt.Key_Backtab)
                     root.turn(-1);
                 else if (event.key >= Qt.Key_1 && event.key <= Qt.Key_9)
                     root.go(event.key - Qt.Key_1);
+                // Друкуєш на будь-якому пункті -- одразу в «Запуск», з тим, що надрукував
+                else if (event.text && /^[^\s\d]$/.test(event.text) && !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)) && root.items.some(item => item.id === "launcher")) {
+                    root.launcherSeed += event.text;
+                    root.go(root.items.findIndex(item => item.id === "launcher"));
+                }
                 else
                     return;
                 event.accepted = true;
