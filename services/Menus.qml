@@ -22,6 +22,7 @@ Singleton {
     property bool clipboardOpen: false
 
     // The side panels
+    signal pultToggle() // тонкий бар просить відкрити Пульт (modules/pult слухає)
     property bool leftOpen: false
     property bool rightOpen: false
     property string panelClosed: ""

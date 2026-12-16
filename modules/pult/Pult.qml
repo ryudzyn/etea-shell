@@ -180,6 +180,14 @@ Scope {
         }
     }
 
+    Connections {
+        target: Menus
+
+        function onPultToggle() {
+            root.toggle();
+        }
+    }
+
     IpcHandler {
         target: "pult"
 

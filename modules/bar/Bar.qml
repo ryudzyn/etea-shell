@@ -43,6 +43,9 @@ Variants {
             Region { item: left }
             Region { item: center }
             Region { item: right }
+            Region { item: pultBar.item?.leftPart ?? null }
+            Region { item: pultBar.item?.middlePart ?? null }
+            Region { item: pultBar.item?.rightPart ?? null }
             Region { item: bar.leftCorner }
             Region { item: bar.rightCorner }
         }
@@ -118,12 +121,23 @@ Variants {
             }
         }
 
+        // Стиль «Пульт»: свій вміст замість трьох груп. Шляхом, а не імпортом модуля:
+        // modules/pult сам імпортує modules/bar
+        Loader {
+            id: pultBar
+
+            anchors.fill: parent
+            active: Config.barStyle === "pult"
+            source: Qt.resolvedUrl("../pult/PultBar.qml")
+            onLoaded: item.line = Qt.binding(() => bar.line)
+        }
+
         BarRegion {
             id: left
 
             x: Theme.barSide
             y: bar.line
-            modules: Config.barLayout.left ?? []
+            modules: Config.barStyle === "pult" ? [] : (Config.barLayout.left ?? [])
             monitorName: bar.modelData.name
             windowY: bar.windowY
         }
@@ -133,7 +147,7 @@ Variants {
 
             anchors.horizontalCenter: parent.horizontalCenter
             y: bar.line
-            modules: Config.barLayout.center ?? []
+            modules: Config.barStyle === "pult" ? [] : (Config.barLayout.center ?? [])
             monitorName: bar.modelData.name
             windowY: bar.windowY
         }
@@ -144,7 +158,7 @@ Variants {
             anchors.right: parent.right
             anchors.rightMargin: Theme.barSide
             y: bar.line
-            modules: Config.barLayout.right ?? []
+            modules: Config.barStyle === "pult" ? [] : (Config.barLayout.right ?? [])
             monitorName: bar.modelData.name
             windowY: bar.windowY
         }

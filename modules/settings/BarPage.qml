@@ -44,8 +44,8 @@ ColumnLayout {
 
     SettingChoice {
         label: Lang.t("Style")
-        hint: Lang.t("Le texte à même le ciel, chaque groupe sur son îlot, ou une seule bande.")
-        options: [{ id: "sky", label: Lang.t("Ciel nu") }, { id: "islands", label: Lang.t("Îlots") }, { id: "band", label: Lang.t("Bande") }]
+        hint: Lang.t("Le texte à même le ciel, chaque groupe sur son îlot, ou une seule bande.") + " «Пульт» -- тонка лінія: іскра Пульта, годинник, трей і центр керування."
+        options: [{ id: "sky", label: Lang.t("Ciel nu") }, { id: "islands", label: Lang.t("Îlots") }, { id: "band", label: Lang.t("Bande") }, { id: "pult", label: "Пульт" }]
         current: Config.barStyle
         onPicked: id => Config.barStyle = id
     }
