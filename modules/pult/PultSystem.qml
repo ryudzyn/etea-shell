@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.services
+import qs.config
 
 // «Система»: процесор -- зоря, ядра кружляють навколо неї (чим зайнятіше ядро, тим
 // швидше й яскравіше), велике число навантаження, тонкі лінії пам'яті й диска з іскрою
@@ -72,7 +73,7 @@ Item {
             onPaint: {
                 const g = getContext("2d");
                 g.reset();
-                g.strokeStyle = Qt.alpha("#ffffff", 0.12);
+                g.strokeStyle = Qt.alpha(Theme.text, 0.12);
                 g.lineWidth = 1;
                 for (let k = 0; k < 4; k++) {
                     const rx = star.r * (1.5 + k * 0.42), ry = rx * 0.32;
@@ -98,7 +99,7 @@ Item {
                 radius: width / 2
                 x: star.width / 2 + Math.cos(a) * rx - width / 2
                 y: star.height / 2 + Math.sin(a) * rx * 0.32 - height / 2
-                color: Qt.tint(root.pult.accent, Qt.alpha("#ffffff", 0.3 + load * 0.7))
+                color: Qt.tint(root.pult.accent, Qt.alpha(Theme.text, 0.3 + load * 0.7))
                 opacity: (0.35 + load * 0.65) * (Math.sin(a) < 0 ? 0.6 : 1)
             }
         }
@@ -162,7 +163,7 @@ Item {
 
             Text {
                 text: "Процесор"
-                color: "#ffffff"
+                color: Theme.text
                 font.family: "Montserrat"
                 font.weight: Font.Medium
                 font.pixelSize: Math.round(24 * root.s)
@@ -170,7 +171,7 @@ Item {
 
             Text {
                 text: Machine.cores.length + " ядер" + (Machine.temperature > 0 ? " · " + Math.round(Machine.temperature) + " °C" : "")
-                color: Qt.alpha("#ffffff", 0.55)
+                color: Qt.alpha(Theme.text, 0.55)
                 font.family: "Montserrat"
                 font.pixelSize: Math.round(18 * root.s)
             }
@@ -196,7 +197,7 @@ Item {
         anchors.top: meters.bottom
         anchors.topMargin: 40 * root.s
         text: "Найзайнятіші"
-        color: Qt.alpha("#ffffff", 0.5)
+        color: Qt.alpha(Theme.text, 0.5)
         font.family: "Montserrat"
         font.pixelSize: Math.round(16 * root.s)
         font.letterSpacing: 1
@@ -220,7 +221,7 @@ Item {
                     width: parent.width * 0.4
                     elide: Text.ElideRight
                     text: modelData.name
-                    color: "#ffffff"
+                    color: Theme.text
                     font.family: "Montserrat"
                     font.pixelSize: Math.round(17 * root.s)
                 }
@@ -230,7 +231,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width * 0.46
                     height: 2
-                    color: Qt.alpha("#ffffff", 0.1)
+                    color: Qt.alpha(Theme.text, 0.1)
 
                     Rectangle {
                         width: parent.width * Math.min(1, modelData.cpu / 100 / Math.max(1, Machine.cores.length) * 4)
@@ -242,7 +243,7 @@ Item {
                 Text {
                     anchors.right: parent.right
                     text: modelData.cpu.toFixed(1) + "%"
-                    color: Qt.alpha("#ffffff", 0.6)
+                    color: Qt.alpha(Theme.text, 0.6)
                     font.family: "Montserrat"
                     font.pixelSize: Math.round(16 * root.s)
                 }
@@ -263,7 +264,7 @@ Item {
 
         Text {
             text: meter.label
-            color: "#ffffff"
+            color: Theme.text
             font.family: "Montserrat"
             font.pixelSize: Math.round(19 * root.s)
         }
@@ -271,7 +272,7 @@ Item {
         Text {
             anchors.right: parent.right
             text: meter.note
-            color: Qt.alpha("#ffffff", 0.6)
+            color: Qt.alpha(Theme.text, 0.6)
             font.family: "Montserrat"
             font.pixelSize: Math.round(17 * root.s)
         }
@@ -281,7 +282,7 @@ Item {
             anchors.bottom: parent.bottom
             width: parent.width
             height: 2
-            color: Qt.alpha("#ffffff", 0.1)
+            color: Qt.alpha(Theme.text, 0.1)
 
             Rectangle {
                 id: fill

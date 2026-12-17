@@ -1,5 +1,6 @@
 import QtQuick
 import qs.modules.bar
+import qs.config
 
 // Пункт, чий герой ще в дорозі: заголовок і чесне «незабаром».
 Item {
@@ -27,7 +28,7 @@ Item {
 
         Text {
             text: "Цей герой ще летить сюди."
-            color: Qt.alpha("#ffffff", 0.6)
+            color: Qt.alpha(Theme.text, 0.6)
             font.family: "Montserrat"
             font.pixelSize: Math.round(20 * root.s)
         }

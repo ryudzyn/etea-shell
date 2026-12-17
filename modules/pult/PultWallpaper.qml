@@ -72,8 +72,8 @@ Item {
             x: preview.width * 0.62 - width / 2
             y: preview.height * 0.52 - height / 2
             gradient: Gradient {
-                GradientStop { position: 0; color: Qt.lighter(preview.world.light ?? "#ffffff", 1.2) }
-                GradientStop { position: 1; color: Qt.darker(preview.world.light ?? "#ffffff", 3.5) }
+                GradientStop { position: 0; color: Qt.lighter(preview.world.light ?? Theme.text, 1.2) }
+                GradientStop { position: 1; color: Qt.darker(preview.world.light ?? Theme.text, 3.5) }
             }
             opacity: 0.85
         }
@@ -96,7 +96,7 @@ Item {
             anchors.fill: parent
             color: "transparent"
             border.width: 1
-            border.color: Qt.alpha("#ffffff", 0.15)
+            border.color: Qt.alpha(Theme.text, 0.15)
         }
 
         Rectangle {
@@ -140,7 +140,7 @@ Item {
         wrapMode: Text.WordWrap
         visible: root.pult.halley
         text: "Під halley фон полотна -- сонячна система; вибраний світ видно в Hyprland."
-        color: Qt.alpha("#ffffff", 0.45)
+        color: Qt.alpha(Theme.text, 0.45)
         font.family: "Montserrat"
         font.pixelSize: Math.round(15 * root.s)
     }
@@ -185,7 +185,7 @@ Item {
             anchors.bottom: parent.top
             anchors.bottomMargin: 4 * root.s
             text: root.hue < 0.03 ? root.choices.length + " світів" : root.shown.length + " з " + root.choices.length
-            color: Qt.alpha("#ffffff", 0.5)
+            color: Qt.alpha(Theme.text, 0.5)
             font.family: "Montserrat"
             font.pixelSize: Math.round(14 * root.s)
         }
@@ -239,7 +239,7 @@ Item {
                         anchors.fill: parent
                         color: "transparent"
                         border.width: card.picked ? 2 : 1
-                        border.color: card.picked ? root.pult.accent : Qt.alpha("#ffffff", area.containsMouse ? 0.4 : 0.12)
+                        border.color: card.picked ? root.pult.accent : Qt.alpha(Theme.text, area.containsMouse ? 0.4 : 0.12)
                     }
 
                     Column {
@@ -249,7 +249,7 @@ Item {
 
                         Text {
                             text: card.modelData.name
-                            color: "#ffffff"
+                            color: Theme.text
                             font.family: "Montserrat"
                             font.weight: Font.Medium
                             font.pixelSize: Math.round(17 * root.s)
@@ -259,7 +259,7 @@ Item {
 
                         Text {
                             text: card.picked ? "зараз" : card.modelData.line
-                            color: card.picked ? root.pult.accent : Qt.alpha("#ffffff", 0.65)
+                            color: card.picked ? root.pult.accent : Qt.alpha(Theme.text, 0.65)
                             font.family: "Montserrat"
                             font.pixelSize: Math.round(13 * root.s)
                         }

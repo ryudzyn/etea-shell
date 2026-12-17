@@ -73,15 +73,15 @@ Item {
                 width: tabLabel.width + 36 * root.s
                 height: 42 * root.s
                 radius: height / 2
-                color: on ? Qt.alpha("#ffffff", 0.1) : "transparent"
+                color: on ? Qt.alpha(Theme.text, 0.1) : "transparent"
                 border.width: 1
-                border.color: Qt.alpha("#ffffff", on ? 0.25 : 0.08)
+                border.color: Qt.alpha(Theme.text, on ? 0.25 : 0.08)
 
                 Text {
                     id: tabLabel
                     anchors.centerIn: parent
                     text: parent.modelData.label
-                    color: Qt.alpha("#ffffff", parent.on ? 1 : 0.6)
+                    color: Qt.alpha(Theme.text, parent.on ? 1 : 0.6)
                     font.family: "Montserrat"
                     font.weight: parent.on ? Font.Medium : Font.Normal
                     font.pixelSize: Math.round(17 * root.s)
@@ -127,7 +127,7 @@ Item {
                     const long = i % 5 === 0;
                     const lit = i / 60 < fraction;
                     const r0 = r - (long ? 26 : 14) * root.s, r1 = r - 4 * root.s;
-                    g.strokeStyle = lit ? Qt.alpha(tint, long ? 1 : 0.8) : Qt.alpha("#ffffff", long ? 0.35 : 0.14);
+                    g.strokeStyle = lit ? Qt.alpha(tint, long ? 1 : 0.8) : Qt.alpha(Theme.text, long ? 0.35 : 0.14);
                     g.lineWidth = long ? 2.5 : 1.5;
                     g.beginPath();
                     g.moveTo(c + Math.cos(a) * r0, c + Math.sin(a) * r0);
@@ -136,7 +136,7 @@ Item {
                 }
                 // Орбіта і дуга поступу
                 g.lineWidth = 1;
-                g.strokeStyle = Qt.alpha("#ffffff", 0.12);
+                g.strokeStyle = Qt.alpha(Theme.text, 0.12);
                 g.beginPath();
                 g.arc(c, c, r + 14 * root.s, 0, Math.PI * 2);
                 g.stroke();
@@ -161,7 +161,7 @@ Item {
                 x: dial.width / 2 + Math.cos(a) * rr - width / 2
                 y: dial.height / 2 + Math.sin(a) * rr - height / 2
                 text: modelData === 0 ? "60" : modelData
-                color: Qt.alpha("#ffffff", 0.4)
+                color: Qt.alpha(Theme.text, 0.4)
                 font.family: "Montserrat"
                 font.pixelSize: Math.round(15 * root.s)
             }
@@ -189,7 +189,7 @@ Item {
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: root.under
-                color: Qt.alpha("#ffffff", 0.55)
+                color: Qt.alpha(Theme.text, 0.55)
                 font.family: "Montserrat"
                 font.pixelSize: Math.round(17 * root.s)
             }
@@ -256,13 +256,13 @@ Item {
                 radius: height / 2
                 color: on ? Qt.alpha(root.pult.accent, 0.2) : "transparent"
                 border.width: 1
-                border.color: on ? root.pult.accent : Qt.alpha("#ffffff", presetArea.containsMouse ? 0.4 : 0.15)
+                border.color: on ? root.pult.accent : Qt.alpha(Theme.text, presetArea.containsMouse ? 0.4 : 0.15)
 
                 Text {
                     id: presetLabel
                     anchors.centerIn: parent
                     text: parent.modelData.label
-                    color: "#ffffff"
+                    color: Theme.text
                     font.family: "Montserrat"
                     font.pixelSize: Math.round(16 * root.s)
                 }
@@ -328,7 +328,7 @@ Item {
 
                 Text {
                     text: "коло " + (Chrono.laps.length - index)
-                    color: Qt.alpha("#ffffff", 0.6)
+                    color: Qt.alpha(Theme.text, 0.6)
                     font.family: "Montserrat"
                     font.pixelSize: Math.round(16 * root.s)
                 }
@@ -336,7 +336,7 @@ Item {
                 Text {
                     anchors.right: parent.right
                     text: Chrono.clock(modelData / 1000, true)
-                    color: "#ffffff"
+                    color: Theme.text
                     font.family: "Montserrat"
                     font.pixelSize: Math.round(16 * root.s)
                     font.features: { "tnum": 1 }
@@ -355,9 +355,9 @@ Item {
         width: (big ? 84 : 58) * root.s
         height: width
         radius: width / 2
-        color: big ? "#ffffff" : area.containsMouse ? Qt.alpha("#ffffff", 0.12) : "transparent"
+        color: big ? Theme.text : area.containsMouse ? Qt.alpha(Theme.text, 0.12) : "transparent"
         border.width: big ? 0 : 1
-        border.color: Qt.alpha("#ffffff", 0.2)
+        border.color: Qt.alpha(Theme.text, 0.2)
 
         Behavior on opacity {
             NumberAnimation { duration: 200 }
@@ -367,7 +367,7 @@ Item {
             anchors.centerIn: parent
             name: button.icon
             size: Math.round((button.big ? 34 : 24) * root.s)
-            tint: button.big ? "#050505" : "#ffffff"
+            tint: button.big ? "#050505" : Theme.text
         }
 
         MouseArea {

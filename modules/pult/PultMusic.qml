@@ -6,6 +6,7 @@ import Quickshell.Services.Pipewire
 import qs.modules.bar
 import qs.modules.widgets
 import qs.services
+import qs.config
 
 // «Музика»: обкладинка -- куля-планета, а її кільце -- спектр того, що грає (cava через
 // Beat). Назва градієнтом, час, кнопки, і гучність дугою з іскрою-ручкою.
@@ -170,7 +171,7 @@ Item {
 
         Text {
             text: Music.clockTime(root.player?.position ?? 0)
-            color: Qt.alpha("#ffffff", 0.6)
+            color: Qt.alpha(Theme.text, 0.6)
             font.family: "Montserrat"
             font.pixelSize: Math.round(16 * root.s)
         }
@@ -178,7 +179,7 @@ Item {
         Text {
             anchors.right: parent.right
             text: Music.clockTime(root.player?.length ?? 0)
-            color: Qt.alpha("#ffffff", 0.6)
+            color: Qt.alpha(Theme.text, 0.6)
             font.family: "Montserrat"
             font.pixelSize: Math.round(16 * root.s)
         }
@@ -198,7 +199,7 @@ Item {
             width: title.maxWidth
             elide: Text.ElideRight
             text: root.player ? (root.player.trackArtist || root.player.identity || "") : "нічого не грає"
-            color: Qt.alpha("#ffffff", 0.7)
+            color: Qt.alpha(Theme.text, 0.7)
             font.family: "Montserrat"
             font.pixelSize: Math.round(20 * root.s)
         }
@@ -234,7 +235,7 @@ Item {
             anchors.bottom: parent.bottom
             width: parent.width
             height: 2
-            color: Qt.alpha("#ffffff", 0.1)
+            color: Qt.alpha(Theme.text, 0.1)
 
             Rectangle {
                 id: progress
@@ -272,7 +273,7 @@ Item {
                 Text {
                     id: tabLabel
                     text: parent.modelData.label
-                    color: Qt.alpha("#ffffff", parent.on ? 1 : 0.55)
+                    color: Qt.alpha(Theme.text, parent.on ? 1 : 0.55)
                     font.family: "Montserrat"
                     font.weight: parent.on ? Font.Medium : Font.Normal
                     font.pixelSize: Math.round(17 * root.s)
@@ -309,7 +310,7 @@ Item {
             horizontalAlignment: Text.AlignHCenter
             elide: Text.ElideRight
             text: Lyrics.line(-1)
-            color: Qt.alpha("#ffffff", 0.35)
+            color: Qt.alpha(Theme.text, 0.35)
             font.family: "Montserrat"
             font.pixelSize: Math.round(19 * root.s)
         }
@@ -320,7 +321,7 @@ Item {
             text: Lyrics.line(0)
             progress: Lyrics.progress
             resting: Lyrics.index < 0 || !Lyrics.line(0)
-            ink: "#ffffff"
+            ink: Theme.text
             light: root.pult.accent
             size: Math.round(34 * root.s)
         }
@@ -330,7 +331,7 @@ Item {
             horizontalAlignment: Text.AlignHCenter
             visible: Lyrics.lookup !== "found"
             text: !root.player ? "нічого не грає" : Lyrics.lookup === "loading" ? "шукаю слова…" : Lyrics.lookup === "offline" ? "немає мережі" : "слів до цієї пісні не знайшлось"
-            color: Qt.alpha("#ffffff", 0.45)
+            color: Qt.alpha(Theme.text, 0.45)
             font.family: "Montserrat"
             font.pixelSize: Math.round(19 * root.s)
         }
@@ -340,7 +341,7 @@ Item {
             horizontalAlignment: Text.AlignHCenter
             elide: Text.ElideRight
             text: Lyrics.line(1)
-            color: Qt.alpha("#ffffff", 0.5)
+            color: Qt.alpha(Theme.text, 0.5)
             font.family: "Montserrat"
             font.pixelSize: Math.round(21 * root.s)
         }
@@ -350,7 +351,7 @@ Item {
             horizontalAlignment: Text.AlignHCenter
             elide: Text.ElideRight
             text: Lyrics.line(2)
-            color: Qt.alpha("#ffffff", 0.3)
+            color: Qt.alpha(Theme.text, 0.3)
             font.family: "Montserrat"
             font.pixelSize: Math.round(19 * root.s)
         }
@@ -370,7 +371,7 @@ Item {
 
             Text {
                 text: "Грає на"
-                color: Qt.alpha("#ffffff", 0.45)
+                color: Qt.alpha(Theme.text, 0.45)
                 font.family: "Montserrat"
                 font.pixelSize: Math.round(15 * root.s)
             }
@@ -389,7 +390,7 @@ Item {
                     Spark {
                         anchors.verticalCenter: parent.verticalCenter
                         size: (out.on ? 16 : 11) * root.s
-                        color: out.on ? root.pult.accent : Qt.alpha("#ffffff", 0.35)
+                        color: out.on ? root.pult.accent : Qt.alpha(Theme.text, 0.35)
                         glow: out.on ? 0.9 : 0
                     }
 
@@ -399,7 +400,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         elide: Text.ElideRight
                         text: out.modelData.description || out.modelData.nickname || out.modelData.name
-                        color: Qt.alpha("#ffffff", out.on ? 1 : 0.7)
+                        color: Qt.alpha(Theme.text, out.on ? 1 : 0.7)
                         font.family: "Montserrat"
                         font.weight: out.on ? Font.Medium : Font.Normal
                         font.pixelSize: Math.round(16 * root.s)
@@ -420,7 +421,7 @@ Item {
 
             Text {
                 text: root.streams.length ? "Звідки" : "Програми мовчать"
-                color: Qt.alpha("#ffffff", 0.45)
+                color: Qt.alpha(Theme.text, 0.45)
                 font.family: "Montserrat"
                 font.pixelSize: Math.round(15 * root.s)
             }
@@ -440,7 +441,7 @@ Item {
                         width: parent.width - 50 * root.s
                         elide: Text.ElideRight
                         text: root.nodeName(app.modelData)
-                        color: "#ffffff"
+                        color: Theme.text
                         font.family: "Montserrat"
                         font.pixelSize: Math.round(15 * root.s)
                     }
@@ -448,7 +449,7 @@ Item {
                     Text {
                         anchors.right: parent.right
                         text: Math.round(app.level * 100)
-                        color: Qt.alpha("#ffffff", 0.55)
+                        color: Qt.alpha(Theme.text, 0.55)
                         font.family: "Montserrat"
                         font.pixelSize: Math.round(14 * root.s)
                     }
@@ -459,7 +460,7 @@ Item {
                         anchors.bottomMargin: 6 * root.s
                         width: parent.width
                         height: 2
-                        color: Qt.alpha("#ffffff", 0.12)
+                        color: Qt.alpha(Theme.text, 0.12)
 
                         Rectangle {
                             width: parent.width * Math.min(1, app.level)
@@ -521,7 +522,7 @@ Item {
                 g.reset();
                 const a0 = -Math.PI / 2 - volumeArc.spread, a1 = -Math.PI / 2 + volumeArc.spread;
                 g.lineWidth = 2;
-                g.strokeStyle = Qt.alpha("#ffffff", 0.12);
+                g.strokeStyle = Qt.alpha(Theme.text, 0.12);
                 g.beginPath();
                 g.arc(volumeArc.cx, volumeArc.cy, volumeArc.rr, a0, a1);
                 g.stroke();
@@ -553,7 +554,7 @@ Item {
 
             Text {
                 text: Math.round(root.volume * 100)
-                color: "#ffffff"
+                color: Theme.text
                 font.family: "Montserrat"
                 font.weight: Font.Medium
                 font.pixelSize: Math.round(60 * root.s)
@@ -618,7 +619,7 @@ Item {
                 const len = (6 + v * 70) * root.s;
                 const x = Math.cos(a) * R, y = Math.sin(a) * R * k;
                 const nx = Math.cos(a), ny = Math.sin(a) * k, nl = Math.hypot(nx, ny);
-                g.strokeStyle = Qt.tint(tint, Qt.alpha("#ffffff", 0.2 + v * 0.6));
+                g.strokeStyle = Qt.tint(tint, Qt.alpha(Theme.text, 0.2 + v * 0.6));
                 g.globalAlpha = bars.front ? 1 : 0.55;
                 g.beginPath();
                 g.moveTo(x, y);
@@ -638,13 +639,13 @@ Item {
         width: (big ? 74 : 52) * root.s
         height: width
         radius: width / 2
-        color: big ? "#ffffff" : area.containsMouse ? Qt.alpha("#ffffff", 0.12) : "transparent"
+        color: big ? Theme.text : area.containsMouse ? Qt.alpha(Theme.text, 0.12) : "transparent"
 
         Icon {
             anchors.centerIn: parent
             name: button.icon
             size: Math.round((button.big ? 30 : 26) * root.s)
-            tint: button.big ? "#050505" : "#ffffff"
+            tint: button.big ? "#050505" : Theme.text
         }
 
         MouseArea {

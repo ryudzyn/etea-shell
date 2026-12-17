@@ -63,7 +63,7 @@ Item {
         y: 0
         height: root.line + Theme.barHeight + 14
         gradient: Gradient {
-            GradientStop { position: 0; color: Qt.rgba(0, 0, 0, 0.62) }
+            GradientStop { position: 0; color: Qt.rgba(Theme.bg.r, Theme.bg.g, Theme.bg.b, 0.62) }
             GradientStop { position: 1; color: "transparent" }
         }
     }
@@ -76,9 +76,9 @@ Item {
         gradient: Gradient {
             orientation: Gradient.Horizontal
             GradientStop { position: 0; color: "transparent" }
-            GradientStop { position: 0.2; color: Qt.alpha(root.accent, 0.4) }
+            GradientStop { position: 0.2; color: Qt.alpha(Theme.second, 0.4) }
             GradientStop { position: 0.5; color: Qt.alpha(root.accent, 0.7) }
-            GradientStop { position: 0.8; color: Qt.alpha(root.accent, 0.4) }
+            GradientStop { position: 0.8; color: Qt.alpha(Theme.second, 0.4) }
             GradientStop { position: 1; color: "transparent" }
         }
     }
@@ -119,7 +119,7 @@ Item {
         Text {
             anchors.verticalCenter: parent.verticalCenter
             text: root.place
-            color: Qt.alpha("#ffffff", 0.8)
+            color: Qt.alpha(Theme.text, 0.8)
             font.family: "Montserrat"
             font.pixelSize: Math.round(14 * root.s)
             font.letterSpacing: 0.5
@@ -144,7 +144,7 @@ Item {
         Text {
             anchors.verticalCenter: parent.verticalCenter
             text: Qt.locale("uk_UA").toString(root.now, "ddd, d MMMM")
-            color: Qt.alpha("#ffffff", 0.6)
+            color: Qt.alpha(Theme.text, 0.6)
             font.family: "Montserrat"
             font.pixelSize: Math.round(13 * root.s)
         }
@@ -184,7 +184,7 @@ Item {
                 id: languageLabel
                 anchors.centerIn: parent
                 text: Keyboard.code.toUpperCase()
-                color: "#ffffff"
+                color: Theme.text
                 font.family: "Montserrat"
                 font.weight: Font.DemiBold
                 font.pixelSize: Math.round(12 * root.s)
@@ -220,13 +220,13 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     name: root.sink?.audio?.muted ? "speaker-x" : "speaker-high"
                     size: Math.round(18 * root.s)
-                    tint: Qt.alpha("#ffffff", 0.8)
+                    tint: Qt.alpha(Theme.text, 0.8)
                 }
 
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     text: Math.round((root.sink?.audio?.volume ?? 0) * 100)
-                    color: Qt.alpha("#ffffff", 0.75)
+                    color: Qt.alpha(Theme.text, 0.75)
                     font.family: "Montserrat"
                     font.pixelSize: Math.round(13 * root.s)
                 }
@@ -254,7 +254,7 @@ Item {
             Spark {
                 anchors.centerIn: parent
                 size: (ccArea.containsMouse || Menus.rightOpen ? 22 : 18) * root.s
-                color: Menus.rightOpen ? root.accent : "#ffffff"
+                color: Menus.rightOpen ? root.accent : Theme.text
                 glow: Menus.rightOpen ? 1 : 0.4
             }
 

@@ -108,6 +108,13 @@ Singleton {
     property alias pultSounds: saved.pultSounds
     property alias weatherCities: saved.weatherCities
     property alias accent: saved.accent
+    // Гама (як у Nebula Hub): до акценту -- фон, другий колір і текст ("" -- як було),
+    // назва вибраної гами і свої збережені палітри [{ name, bg, accent, second, text }]
+    property alias schemeName: saved.schemeName
+    property alias schemeBg: saved.schemeBg
+    property alias schemeSecond: saved.schemeSecond
+    property alias schemeText: saved.schemeText
+    property alias schemePalettes: saved.schemePalettes
     property alias pultPinned: saved.pultPinned // винесене з Пульта на екран: [{ id, x, y }]
 
     // Times written the way the clock setting asks, 12 or 24 hours. The big clocks leave out
@@ -212,6 +219,11 @@ Singleton {
             property bool pultSounds: true
             property var weatherCities: []
             property string accent: ""
+            property string schemeName: ""
+            property string schemeBg: ""
+            property string schemeSecond: ""
+            property string schemeText: ""
+            property var schemePalettes: []
             property var pultPinned: []
             // kitty and Zen are see-through on their own and only need the blur
             property var glassApps: [

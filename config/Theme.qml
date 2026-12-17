@@ -51,7 +51,7 @@ Singleton {
     readonly property int iconSize: Math.round(21 * barScale)
 
     // Crisp white on the sky, with a warm glow around it
-    readonly property color text: "#ffffff"
+    readonly property color text: ink
     readonly property color textSoft: "#e8dfd8"
     readonly property color textGlow: "transparent"
 
@@ -72,6 +72,19 @@ Singleton {
         ColorAnimation { duration: 900; easing.type: Easing.InOutQuad }
     }
     readonly property color windowLit: lit
+    // Гама (Пульт → Палітра): фон, другий колір і текст, теж плавно
+    property color bg: Config.schemeBg || "#05060a"
+    property color second: Config.schemeSecond || Qt.lighter(lit, 1.25)
+    property color ink: Config.schemeText || "#ffffff"
+    Behavior on bg {
+        ColorAnimation { duration: 900; easing.type: Easing.InOutQuad }
+    }
+    Behavior on second {
+        ColorAnimation { duration: 900; easing.type: Easing.InOutQuad }
+    }
+    Behavior on ink {
+        ColorAnimation { duration: 900; easing.type: Easing.InOutQuad }
+    }
     readonly property real windowGlow: Config.windowGlow
     readonly property int windowGlowSize: Config.windowGlowSize
     readonly property int windowGlowPower: 4 // 1 is a flat band, 4 fades away like a star's halo

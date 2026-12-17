@@ -3,6 +3,7 @@ import QtQuick.Effects
 import Quickshell
 import Quickshell.Io
 import qs.modules.bar
+import qs.config
 
 // «Я»: ти в короні затемнення, привітання і вихід із сесії. Небезпечне (вийти,
 // перезапустити, вимкнути) треба утримати: кнопка розростається в чорну діру, і коли та
@@ -102,7 +103,7 @@ Item {
             radius: width / 2
             color: "transparent"
             border.width: 1
-            border.color: Qt.alpha("#ffffff", 0.28)
+            border.color: Qt.alpha(Theme.text, 0.28)
         }
 
         Spark {
@@ -191,7 +192,7 @@ Item {
         anchors.top: title.bottom
         anchors.topMargin: 10 * root.s
         text: root.holding >= 0 ? root.holdWords[root.actions[root.holding].id] : "працюю " + root.pult.span(root.pult.uptime)
-        color: root.holding >= 0 ? root.pult.accent : Qt.alpha("#ffffff", 0.6)
+        color: root.holding >= 0 ? root.pult.accent : Qt.alpha(Theme.text, 0.6)
         font.family: "Montserrat"
         font.pixelSize: Math.round(19 * root.s)
     }
@@ -246,15 +247,15 @@ Item {
                     width: 76 * root.s
                     height: width
                     radius: width / 2
-                    color: area.containsMouse ? Qt.alpha("#ffffff", 0.1) : "transparent"
+                    color: area.containsMouse ? Qt.alpha(Theme.text, 0.1) : "transparent"
                     border.width: 1
-                    border.color: Qt.alpha("#ffffff", area.containsMouse ? 0.5 : 0.22)
+                    border.color: Qt.alpha(Theme.text, area.containsMouse ? 0.5 : 0.22)
 
                     Icon {
                         anchors.centerIn: parent
                         name: button.modelData.icon
                         size: Math.round(28 * root.s)
-                        tint: button.modelData.id === "poweroff" ? root.pult.accent : "#ffffff"
+                        tint: button.modelData.id === "poweroff" ? root.pult.accent : Theme.text
                     }
                 }
 
@@ -263,7 +264,7 @@ Item {
                     anchors.top: circle.bottom
                     anchors.topMargin: 12 * root.s
                     text: button.modelData.label
-                    color: Qt.alpha("#ffffff", 0.7)
+                    color: Qt.alpha(Theme.text, 0.7)
                     font.family: "Montserrat"
                     font.pixelSize: Math.round(16 * root.s)
                 }

@@ -46,7 +46,7 @@ Scope {
         { id: "weather", icon: "cloud-sun", label: "Погода", sub: () => Weather.known ? Math.round(Weather.temperature) + "°" : "—" },
         { id: "network", icon: "wifi-high", label: "Мережа", sub: () => root.link || "немає зв'язку" },
         { id: "launcher", icon: "apps", label: "Запуск", sub: () => "відкрити будь-що" },
-        { id: "palette", icon: "picker", label: "Палітра", sub: () => Config.accent ? (root.paletteName(Config.accent) || Config.accent) : "колір місця" },
+        { id: "palette", icon: "picker", label: "Палітра", sub: () => Config.schemeName || (Config.accent ? (root.paletteName(Config.accent) || "своя") : "колір місця") },
         { id: "timer", icon: "timer", label: "Таймер", sub: () => Chrono.timerRunning ? "лишилось " + Chrono.clock(Math.ceil(Chrono.timerLeft)) : Focus.running ? (Focus.mode === "focus" ? "фокус " : "перерва ") + Chrono.clock(Focus.left) : Chrono.watchRunning ? "секундомір " + Chrono.clock(Chrono.elapsed) : Chrono.clock(Chrono.length) },
         { id: "calculator", icon: "keyboard", label: "Калькулятор", sub: () => root.calcLog.length ? "= " + root.calcLog[0].result : "порахувати" }
     ]
@@ -84,14 +84,14 @@ Scope {
 
     // Фон halley у тон палітри: halley.rune підключає ~/.config/etea/halley-palette.rune
     // (gather без псевдоніма -- значення звідти перекривають блок background:, а без файлу
-    // лишається як у halley.rune). Коли палітра вляглась -- кілька кроків від старого кольору
+    // лишається як у halley.rune). Коли палітра вляглась -- 16 дрібних кроків від старого кольору
     // до нового, кожен -- запис файлу і `halleyctl reload`, щоб фон перетікав, а не стрибав.
     readonly property color halleyDefault: "#8fa8d8" // accent-colour у halley.rune
     property color halleyShown: halleyDefault // що зараз на фоні
     property color halleyFrom: halleyDefault
     property color halleyTo: halleyDefault
     property int halleyStep: 0
-    readonly property int halleySteps: 5
+    readonly property int halleySteps: 16
 
     function halleyPalette() {
         if (!halley)
@@ -107,7 +107,7 @@ Scope {
         if (plain) {
             lines.push("# Колір місця: фон halley такий, як у halley.rune.");
         } else {
-            const a = Qt.color(accent), deep = Qt.color("#05060a");
+            const a = Qt.color(accent), deep = Qt.color(Config.schemeBg || "#05060a");
             const hex = v => Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16).padStart(2, "0");
             const mix = (x, y) => x * 0.93 + y * 0.07; // тло -- ледь підфарбоване палітрою
             lines.push("background:", `  accent-colour "#${hex(a.r)}${hex(a.g)}${hex(a.b)}"`, `  colour "#${hex(mix(deep.r, a.r))}${hex(mix(deep.g, a.g))}${hex(mix(deep.b, a.b))}"`, "end");
@@ -119,7 +119,7 @@ Scope {
     Timer {
         id: halleyTick
 
-        interval: 180
+        interval: 70
         repeat: true
         triggeredOnStart: true
         onTriggered: {
@@ -480,12 +480,12 @@ Scope {
                 gradient: Gradient {
                     orientation: Gradient.Horizontal
                     // Наскільки темно -- Налаштування → Пульт (Config.pultShade)
-                    GradientStop { position: 0.0; color: Qt.rgba(0, 0, 0, 0.2 * Config.pultShade) }
-                    GradientStop { position: 0.15; color: Qt.rgba(0, 0, 0, 0.45 * Config.pultShade) }
-                    GradientStop { position: 0.3; color: Qt.rgba(0, 0, 0, 0.97 * Config.pultShade) }
-                    GradientStop { position: 0.55; color: Qt.rgba(0, 0, 0, 0.95 * Config.pultShade) }
-                    GradientStop { position: 0.72; color: Qt.rgba(0, 0, 0, 0.7 * Config.pultShade) }
-                    GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, 0.45 * Config.pultShade) }
+                    GradientStop { position: 0.0; color: Qt.rgba(Theme.bg.r, Theme.bg.g, Theme.bg.b, 0.2 * Config.pultShade) }
+                    GradientStop { position: 0.15; color: Qt.rgba(Theme.bg.r, Theme.bg.g, Theme.bg.b, 0.45 * Config.pultShade) }
+                    GradientStop { position: 0.3; color: Qt.rgba(Theme.bg.r, Theme.bg.g, Theme.bg.b, 0.97 * Config.pultShade) }
+                    GradientStop { position: 0.55; color: Qt.rgba(Theme.bg.r, Theme.bg.g, Theme.bg.b, 0.95 * Config.pultShade) }
+                    GradientStop { position: 0.72; color: Qt.rgba(Theme.bg.r, Theme.bg.g, Theme.bg.b, 0.7 * Config.pultShade) }
+                    GradientStop { position: 1.0; color: Qt.rgba(Theme.bg.r, Theme.bg.g, Theme.bg.b, 0.45 * Config.pultShade) }
                 }
             }
 
@@ -548,7 +548,9 @@ Scope {
                 anchors.bottom: parent.bottom
                 height: 200 * panel.s
                 property color tint: root.accent
+                property color ground: Theme.bg
                 onTintChanged: requestPaint()
+                onGroundChanged: requestPaint()
                 onWidthChanged: requestPaint()
                 onPaint: {
                     const g = getContext("2d");
@@ -567,7 +569,7 @@ Scope {
                         g.lineTo(x, ridge(x));
                     g.lineTo(reach, h);
                     g.closePath();
-                    g.fillStyle = "#050405";
+                    g.fillStyle = ground;
                     g.fill();
                     g.strokeStyle = Qt.alpha(tint, 0.5);
                     g.lineWidth = 1.5;
@@ -620,7 +622,7 @@ Scope {
                             anchors.verticalCenter: parent.verticalCenter
                             name: slot.entry.icon
                             size: Math.round(26 * panel.s)
-                            tint: slot.chosen ? "#ffffff" : Qt.alpha("#ffffff", 0.7)
+                            tint: slot.chosen ? Theme.text : Qt.alpha(Theme.text, 0.7)
                         }
 
                         Column {
@@ -628,7 +630,7 @@ Scope {
 
                             Text {
                                 text: slot.entry.label
-                                color: "#ffffff"
+                                color: Theme.text
                                 font.family: "Montserrat"
                                 font.weight: slot.chosen ? Font.DemiBold : Font.Normal
                                 font.pixelSize: Math.round(25 * panel.s)
@@ -638,7 +640,7 @@ Scope {
                                 width: Math.min(implicitWidth, 260 * panel.s)
                                 elide: Text.ElideRight
                                 text: slot.entry.sub()
-                                color: Qt.alpha("#ffffff", slot.chosen ? 0.75 : 0.5)
+                                color: Qt.alpha(Theme.text, slot.chosen ? 0.75 : 0.5)
                                 font.family: "Montserrat"
                                 font.pixelSize: Math.round(17 * panel.s)
                             }

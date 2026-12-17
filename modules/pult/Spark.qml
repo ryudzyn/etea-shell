@@ -1,12 +1,13 @@
 import QtQuick
 import QtQuick.Shapes
+import qs.config
 
 // Чотирипроменева іскра -- спільний знак пульта: ручки повзунків, маркери, вибране.
 Item {
     id: root
 
     property real size: 14
-    property color color: "#ffffff"
+    property color color: Theme.text
     property real glow: 0.5 // м'яке світло навколо, 0 -- без нього
     readonly property real c: size / 2
     readonly property real w: size * 0.12

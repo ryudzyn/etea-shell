@@ -11,6 +11,7 @@ layout(std140, binding = 0) uniform buf {
     vec2 resolution;
     float time;
     vec4 tint;
+    vec4 second; // другий колір гами: іскри
 };
 
 float hash(float n) {
@@ -40,7 +41,7 @@ void main() {
         sparks += star * (0.6 + 0.4 * sin(time * 3.0 + fi * 2.1));
     }
 
-    vec3 col = tint.rgb * line + vec3(1.0) * sparks * 0.9 + tint.rgb * sparks * 0.3;
+    vec3 col = tint.rgb * line + mix(vec3(1.0), second.rgb, 0.55) * sparks * 0.9 + tint.rgb * sparks * 0.3;
     float alpha = clamp(line + sparks, 0.0, 1.0);
     // Кінці смуги тануть
     float fade = smoothstep(0.0, 40.0, p.y) * smoothstep(resolution.y, resolution.y - 40.0, p.y);

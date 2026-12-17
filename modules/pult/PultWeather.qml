@@ -72,16 +72,16 @@ Item {
                 width: chipLabel.width + (on && modelData ? 56 : 30) * root.s
                 height: 36 * root.s
                 radius: height / 2
-                color: on ? Qt.alpha(root.pult.accent, 0.2) : Qt.alpha("#ffffff", chipArea.containsMouse ? 0.08 : 0.03)
+                color: on ? Qt.alpha(root.pult.accent, 0.2) : Qt.alpha(Theme.text, chipArea.containsMouse ? 0.08 : 0.03)
                 border.width: 1
-                border.color: on ? root.pult.accent : Qt.alpha("#ffffff", 0.15)
+                border.color: on ? root.pult.accent : Qt.alpha(Theme.text, 0.15)
 
                 Text {
                     id: chipLabel
                     x: 15 * root.s
                     anchors.verticalCenter: parent.verticalCenter
                     text: chip.modelData || (Weather.place || "тут")
-                    color: "#ffffff"
+                    color: Theme.text
                     font.family: "Montserrat"
                     font.pixelSize: Math.round(15 * root.s)
                 }
@@ -100,7 +100,7 @@ Item {
                     anchors.rightMargin: 12 * root.s
                     anchors.verticalCenter: parent.verticalCenter
                     text: "×"
-                    color: Qt.alpha("#ffffff", removeArea.containsMouse ? 1 : 0.5)
+                    color: Qt.alpha(Theme.text, removeArea.containsMouse ? 1 : 0.5)
                     font.family: "Montserrat"
                     font.pixelSize: Math.round(18 * root.s)
 
@@ -123,9 +123,9 @@ Item {
             width: root.adding ? 220 * root.s : 36 * root.s
             height: 36 * root.s
             radius: height / 2
-            color: Qt.alpha("#ffffff", 0.03)
+            color: Qt.alpha(Theme.text, 0.03)
             border.width: 1
-            border.color: root.adding ? root.pult.accent : Qt.alpha("#ffffff", 0.15)
+            border.color: root.adding ? root.pult.accent : Qt.alpha(Theme.text, 0.15)
 
             Behavior on width {
                 NumberAnimation { duration: 200; easing.type: Easing.OutCubic }
@@ -135,7 +135,7 @@ Item {
                 visible: !root.adding
                 anchors.centerIn: parent
                 text: "+"
-                color: "#ffffff"
+                color: Theme.text
                 font.family: "Montserrat"
                 font.pixelSize: Math.round(20 * root.s)
             }
@@ -147,7 +147,7 @@ Item {
                 anchors.leftMargin: 15 * root.s
                 anchors.rightMargin: 15 * root.s
                 verticalAlignment: TextInput.AlignVCenter
-                color: "#ffffff"
+                color: Theme.text
                 clip: true
                 font.family: "Montserrat"
                 font.pixelSize: Math.round(15 * root.s)
@@ -165,7 +165,7 @@ Item {
                     visible: !newCity.text
                     anchors.verticalCenter: parent.verticalCenter
                     text: "місто, Enter"
-                    color: Qt.alpha("#ffffff", 0.35)
+                    color: Qt.alpha(Theme.text, 0.35)
                     font: newCity.font
                 }
             }
@@ -221,7 +221,7 @@ Item {
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             text: root.w.known ? root.now.label + (root.w.place ? " · " + root.w.place : "") : (root.w.failed || "дивлюсь на небо…")
-            color: "#ffffff"
+            color: Theme.text
             font.family: "Montserrat"
             font.weight: Font.Medium
             font.pixelSize: Math.round(22 * root.s)
@@ -231,7 +231,7 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             visible: root.w.known
             text: `відчувається як ${Math.round(root.w.feels)}° · вітер ${Math.round(root.w.wind / 3.6)} м/с · вологість ${root.w.humidity}%`
-            color: Qt.alpha("#ffffff", 0.6)
+            color: Qt.alpha(Theme.text, 0.6)
             font.family: "Montserrat"
             font.pixelSize: Math.round(17 * root.s)
         }
@@ -266,7 +266,7 @@ Item {
                 const x0 = dayArc.inset, x1 = width - dayArc.inset, base = height - 4, top = 8;
                 const at = t => ({ x: x0 + (x1 - x0) * t, y: base - Math.sin(Math.PI * t) * (base - top) });
                 g.lineWidth = 1.5;
-                g.strokeStyle = Qt.alpha("#ffffff", 0.14);
+                g.strokeStyle = Qt.alpha(Theme.text, 0.14);
                 g.beginPath();
                 for (let i = 0; i <= 60; i++) {
                     const p = at(i / 60);
@@ -297,7 +297,7 @@ Item {
             anchors.left: parent.left
             anchors.bottom: parent.bottom
             text: "схід " + root.clock(root.w.sunrise)
-            color: Qt.alpha("#ffffff", 0.7)
+            color: Qt.alpha(Theme.text, 0.7)
             font.family: "Montserrat"
             font.pixelSize: Math.round(16 * root.s)
         }
@@ -306,7 +306,7 @@ Item {
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             text: "захід " + root.clock(root.w.sunset)
-            color: Qt.alpha("#ffffff", 0.7)
+            color: Qt.alpha(Theme.text, 0.7)
             font.family: "Montserrat"
             font.pixelSize: Math.round(16 * root.s)
         }
@@ -333,7 +333,7 @@ Item {
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: root.clock(modelData.time)
-                    color: Qt.alpha("#ffffff", 0.55)
+                    color: Qt.alpha(Theme.text, 0.55)
                     font.family: "Montserrat"
                     font.pixelSize: Math.round(15 * root.s)
                 }
@@ -342,13 +342,13 @@ Item {
                     anchors.horizontalCenter: parent.horizontalCenter
                     name: look.icon
                     size: Math.round(28 * root.s)
-                    tint: "#ffffff"
+                    tint: Theme.text
                 }
 
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: Math.round(modelData.temperature) + "°"
-                    color: "#ffffff"
+                    color: Theme.text
                     font.family: "Montserrat"
                     font.weight: Font.Medium
                     font.pixelSize: Math.round(18 * root.s)
@@ -377,7 +377,7 @@ Item {
                 Text {
                     id: label
                     text: modelData.label
-                    color: Qt.alpha("#ffffff", parent.on ? 1 : 0.55)
+                    color: Qt.alpha(Theme.text, parent.on ? 1 : 0.55)
                     font.family: "Montserrat"
                     font.weight: parent.on ? Font.Medium : Font.Normal
                     font.pixelSize: Math.round(18 * root.s)
@@ -436,7 +436,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     width: 150 * root.s
                     text: dayRow.index === 0 ? "Сьогодні" : dayRow.index === 1 ? "Завтра" : root.locale.standaloneDayName(dayRow.modelData.date.getDay(), Locale.LongFormat).replace(/^./, c => c.toUpperCase())
-                    color: dayRow.index === 0 ? "#ffffff" : Qt.alpha("#ffffff", 0.8)
+                    color: dayRow.index === 0 ? Theme.text : Qt.alpha(Theme.text, 0.8)
                     font.family: "Montserrat"
                     font.weight: dayRow.index === 0 ? Font.Medium : Font.Normal
                     font.pixelSize: Math.round(17 * root.s)
@@ -447,7 +447,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     name: Weather.look(dayRow.modelData.code, true).icon
                     size: Math.round(24 * root.s)
-                    tint: "#ffffff"
+                    tint: Theme.text
                 }
 
                 Text {
@@ -456,7 +456,7 @@ Item {
                     horizontalAlignment: Text.AlignRight
                     anchors.verticalCenter: parent.verticalCenter
                     text: Math.round(dayRow.modelData.low) + "°"
-                    color: Qt.alpha("#ffffff", 0.6)
+                    color: Qt.alpha(Theme.text, 0.6)
                     font.family: "Montserrat"
                     font.pixelSize: Math.round(16 * root.s)
                 }
@@ -468,7 +468,7 @@ Item {
                     width: dayRow.width - x - 70 * root.s
                     anchors.verticalCenter: parent.verticalCenter
                     height: 2
-                    color: Qt.alpha("#ffffff", 0.1)
+                    color: Qt.alpha(Theme.text, 0.1)
 
                     Rectangle {
                         x: track.width * dayRow.a
@@ -497,7 +497,7 @@ Item {
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
                     text: Math.round(dayRow.modelData.high) + "°"
-                    color: "#ffffff"
+                    color: Theme.text
                     font.family: "Montserrat"
                     font.pixelSize: Math.round(16 * root.s)
                 }
@@ -535,7 +535,7 @@ Item {
         Text {
             id: monthTitle
             text: root.locale.standaloneMonthName(calendar.today.getMonth(), Locale.LongFormat).replace(/^./, c => c.toUpperCase()) + " " + calendar.today.getFullYear()
-            color: "#ffffff"
+            color: Theme.text
             font.family: "Montserrat"
             font.weight: Font.Medium
             font.pixelSize: Math.round(19 * root.s)
@@ -555,7 +555,7 @@ Item {
                     width: calendar.cell
                     horizontalAlignment: Text.AlignHCenter
                     text: modelData
-                    color: index >= 5 ? Qt.alpha(root.pult.accent, 0.8) : Qt.alpha("#ffffff", 0.45)
+                    color: index >= 5 ? Qt.alpha(root.pult.accent, 0.8) : Qt.alpha(Theme.text, 0.45)
                     font.family: "Montserrat"
                     font.pixelSize: Math.round(14 * root.s)
                 }
@@ -588,7 +588,7 @@ Item {
                         radius: width / 2
                         color: "transparent"
                         border.width: 1
-                        border.color: Qt.alpha("#ffffff", 0.35)
+                        border.color: Qt.alpha(Theme.text, 0.35)
                     }
 
                     // Крапка: на цей день є задачі
@@ -632,7 +632,7 @@ Item {
                         anchors.centerIn: parent
                         visible: parent.number >= 1
                         text: parent.number
-                        color: parent.isToday ? "#ffffff" : Qt.alpha("#ffffff", (parent.index % 7) >= 5 ? 0.55 : 0.8)
+                        color: parent.isToday ? Theme.text : Qt.alpha(Theme.text, (parent.index % 7) >= 5 ? 0.55 : 0.8)
                         font.family: "Montserrat"
                         font.weight: parent.isToday ? Font.DemiBold : Font.Normal
                         font.pixelSize: Math.round(16 * root.s)
@@ -654,7 +654,7 @@ Item {
 
             Text {
                 text: (calendar.picked === calendar.today.getDate() ? "Сьогодні" : calendar.picked + " " + root.locale.monthName(calendar.today.getMonth(), Locale.LongFormat)) + (dayTasks.list.length ? "" : " -- задач із терміном немає")
-                color: Qt.alpha("#ffffff", 0.55)
+                color: Qt.alpha(Theme.text, 0.55)
                 font.family: "Montserrat"
                 font.pixelSize: Math.round(15 * root.s)
             }
@@ -669,14 +669,14 @@ Item {
                     Spark {
                         anchors.verticalCenter: parent.verticalCenter
                         size: 12 * root.s
-                        color: modelData.doing ? root.pult.accent : Qt.alpha("#ffffff", 0.5)
+                        color: modelData.doing ? root.pult.accent : Qt.alpha(Theme.text, 0.5)
                     }
 
                     Text {
                         width: dayTasks.width - 30 * root.s
                         elide: Text.ElideRight
                         text: modelData.text
-                        color: "#ffffff"
+                        color: Theme.text
                         font.family: "Montserrat"
                         font.pixelSize: Math.round(16 * root.s)
                     }

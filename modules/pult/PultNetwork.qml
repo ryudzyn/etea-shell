@@ -5,6 +5,7 @@ import Quickshell.Io
 import Quickshell.Networking
 import qs.modules.bar
 import qs.services
+import qs.config
 
 // «Мережа»: полярне сяйво (шейдер pult-aurora) -- яскраве, коли зв'язок є, і жвавіше, коли
 // йдуть дані; назва з'єднання великою, тип, швидкість лінку, адреса, ↓ ↑. Вкладки: «Мережа»
@@ -120,7 +121,7 @@ Item {
 
         Text {
             text: root.main ? [root.main.type === "wifi" ? "Wi-Fi" : "Дріт", root.main.speed ? (root.main.speed >= 1000 ? root.main.speed / 1000 + " Гб/с" : root.main.speed + " Мб/с") : "", root.main.address].filter(x => x).join(" · ") : "жоден пристрій не під'єднаний"
-            color: Qt.alpha("#ffffff", 0.6)
+            color: Qt.alpha(Theme.text, 0.6)
             font.family: "Montserrat"
             font.pixelSize: Math.round(18 * root.s)
         }
@@ -132,14 +133,14 @@ Item {
 
             Text {
                 text: "↓ " + Machine.rate(Machine.download)
-                color: "#ffffff"
+                color: Theme.text
                 font.family: "Montserrat"
                 font.pixelSize: Math.round(19 * root.s)
             }
 
             Text {
                 text: "↑ " + Machine.rate(Machine.upload)
-                color: "#ffffff"
+                color: Theme.text
                 font.family: "Montserrat"
                 font.pixelSize: Math.round(19 * root.s)
             }
@@ -166,7 +167,7 @@ Item {
                 Text {
                     id: tabLabel
                     text: parent.modelData.label
-                    color: Qt.alpha("#ffffff", parent.on ? 1 : 0.55)
+                    color: Qt.alpha(Theme.text, parent.on ? 1 : 0.55)
                     font.family: "Montserrat"
                     font.weight: parent.on ? Font.Medium : Font.Normal
                     font.pixelSize: Math.round(18 * root.s)
@@ -251,7 +252,7 @@ Item {
             width: parent.width
             height: 50 * root.s
             radius: 12 * root.s
-            color: Qt.alpha("#ffffff", 0.06)
+            color: Qt.alpha(Theme.text, 0.06)
             border.width: 1
             border.color: root.pult.accent
 
@@ -261,7 +262,7 @@ Item {
                 anchors.leftMargin: 16 * root.s
                 verticalAlignment: TextInput.AlignVCenter
                 echoMode: TextInput.Password
-                color: "#ffffff"
+                color: Theme.text
                 font.family: "Montserrat"
                 font.pixelSize: Math.round(18 * root.s)
                 onVisibleChanged: {
@@ -281,7 +282,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: !password.text
                     text: "пароль до «" + root.asking + "», Enter"
-                    color: Qt.alpha("#ffffff", 0.35)
+                    color: Qt.alpha(Theme.text, 0.35)
                     font: password.font
                 }
             }
@@ -299,7 +300,7 @@ Item {
             visible: root.wifi === null
             topPadding: 6 * root.s
             text: "Wi-Fi адаптера немає"
-            color: Qt.alpha("#ffffff", 0.35)
+            color: Qt.alpha(Theme.text, 0.35)
             font.family: "Montserrat"
             font.pixelSize: Math.round(15 * root.s)
         }
@@ -308,7 +309,7 @@ Item {
             visible: root.vpns.length > 0
             topPadding: 18 * root.s
             text: "VPN"
-            color: Qt.alpha("#ffffff", 0.45)
+            color: Qt.alpha(Theme.text, 0.45)
             font.family: "Montserrat"
             font.pixelSize: Math.round(15 * root.s)
             font.letterSpacing: 1
@@ -342,7 +343,7 @@ Item {
         Text {
             visible: root.adapter === null
             text: "Bluetooth адаптера немає"
-            color: Qt.alpha("#ffffff", 0.4)
+            color: Qt.alpha(Theme.text, 0.4)
             font.family: "Montserrat"
             font.pixelSize: Math.round(16 * root.s)
         }
@@ -400,14 +401,14 @@ Item {
         Rectangle {
             anchors.fill: parent
             radius: 10 * root.s
-            color: Qt.alpha("#ffffff", area.containsMouse ? 0.06 : 0)
+            color: Qt.alpha(Theme.text, area.containsMouse ? 0.06 : 0)
         }
 
         Spark {
             x: 6 * root.s
             anchors.verticalCenter: parent.verticalCenter
             size: (line.lit ? 18 : 12) * root.s
-            color: line.lit ? root.pult.accent : Qt.alpha("#ffffff", 0.35)
+            color: line.lit ? root.pult.accent : Qt.alpha(Theme.text, 0.35)
             glow: line.lit ? 0.9 : 0
         }
 
@@ -416,7 +417,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             name: line.icon
             size: Math.round(22 * root.s)
-            tint: line.lit ? "#ffffff" : Qt.alpha("#ffffff", 0.6)
+            tint: line.lit ? Theme.text : Qt.alpha(Theme.text, 0.6)
         }
 
         Text {
@@ -425,7 +426,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             elide: Text.ElideRight
             text: line.label
-            color: "#ffffff"
+            color: Theme.text
             font.family: "Montserrat"
             font.weight: line.lit ? Font.Medium : Font.Normal
             font.pixelSize: Math.round(18 * root.s)
@@ -436,7 +437,7 @@ Item {
             anchors.rightMargin: 10 * root.s
             anchors.verticalCenter: parent.verticalCenter
             text: line.detail
-            color: line.lit ? root.pult.accent : Qt.alpha("#ffffff", 0.45)
+            color: line.lit ? root.pult.accent : Qt.alpha(Theme.text, 0.45)
             font.family: "Montserrat"
             font.pixelSize: Math.round(15 * root.s)
         }
@@ -463,7 +464,7 @@ Item {
         Text {
             anchors.verticalCenter: parent.verticalCenter
             text: (toggle.label ? toggle.label + " " : "") + (toggle.on ? "увімк." : "вимк.")
-            color: Qt.alpha("#ffffff", 0.75)
+            color: Qt.alpha(Theme.text, 0.75)
             font.family: "Montserrat"
             font.pixelSize: Math.round(16 * root.s)
         }
@@ -476,7 +477,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 width: parent.width
                 height: 2
-                color: Qt.alpha("#ffffff", 0.15)
+                color: Qt.alpha(Theme.text, 0.15)
 
                 Rectangle {
                     width: knob.x + knob.width / 2
@@ -490,7 +491,7 @@ Item {
                 x: toggle.on ? parent.width - width : 0
                 anchors.verticalCenter: parent.verticalCenter
                 size: 26 * root.s
-                color: toggle.on ? "#ffffff" : Qt.alpha("#ffffff", 0.5)
+                color: toggle.on ? Theme.text : Qt.alpha(Theme.text, 0.5)
                 glow: toggle.on ? 1 : 0
 
                 Behavior on x {

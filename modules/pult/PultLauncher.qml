@@ -131,7 +131,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             name: "search"
             size: Math.round(24 * root.s)
-            tint: Qt.alpha("#ffffff", 0.6)
+            tint: Qt.alpha(Theme.text, 0.6)
         }
 
         TextInput {
@@ -140,7 +140,7 @@ Item {
             x: 40 * root.s
             width: parent.width - x
             anchors.verticalCenter: parent.verticalCenter
-            color: "#ffffff"
+            color: Theme.text
             selectionColor: Qt.alpha(root.pult.accent, 0.5)
             font.family: "Montserrat"
             font.pixelSize: Math.round(24 * root.s)
@@ -173,7 +173,7 @@ Item {
             Text {
                 visible: !field.text
                 text: root.tab === "emoji" ? "емодзі: серце, вогонь, кіт…" : "програма, 2+2, >команда, ?пошук"
-                color: Qt.alpha("#ffffff", 0.35)
+                color: Qt.alpha(Theme.text, 0.35)
                 font: field.font
             }
         }
@@ -182,7 +182,7 @@ Item {
             anchors.bottom: parent.bottom
             width: parent.width
             height: 1
-            color: Qt.alpha("#ffffff", 0.15)
+            color: Qt.alpha(Theme.text, 0.15)
         }
     }
 
@@ -206,7 +206,7 @@ Item {
                 Text {
                     id: tabLabel
                     text: parent.modelData.label
-                    color: Qt.alpha("#ffffff", parent.on ? 1 : 0.55)
+                    color: Qt.alpha(Theme.text, parent.on ? 1 : 0.55)
                     font.family: "Montserrat"
                     font.weight: parent.on ? Font.Medium : Font.Normal
                     font.pixelSize: Math.round(18 * root.s)
@@ -269,7 +269,7 @@ Item {
                 for (const link of links) {
                     const a = root.spots[link.a], b = root.spots[link.b];
                     const touches = link.a === chosen || link.b === chosen;
-                    g.strokeStyle = touches ? Qt.alpha(tint, 0.7) : Qt.alpha("#ffffff", 0.16);
+                    g.strokeStyle = touches ? Qt.alpha(tint, 0.7) : Qt.alpha(Theme.text, 0.16);
                     g.lineWidth = touches ? 1.5 : 1;
                     g.beginPath();
                     g.moveTo(a.x * width, a.y * height);
@@ -316,7 +316,7 @@ Item {
                     anchors.horizontalCenter: parent.horizontalCenter
                     y: 12 * root.s
                     size: (star.on ? 34 : 24) * root.s
-                    color: star.on ? "#ffffff" : root.pult.accent
+                    color: star.on ? Theme.text : root.pult.accent
                 }
 
                 Spark {
@@ -334,7 +334,7 @@ Item {
                     horizontalAlignment: Text.AlignHCenter
                     elide: Text.ElideRight
                     text: star.modelData.label
-                    color: Qt.alpha("#ffffff", star.on ? 1 : 0.65)
+                    color: Qt.alpha(Theme.text, star.on ? 1 : 0.65)
                     font.family: "Montserrat"
                     font.pixelSize: Math.round(14 * root.s)
                 }
@@ -377,7 +377,7 @@ Item {
             width: picked.width
             elide: Text.ElideRight
             text: root.current?.app ? (root.current.app.comment || root.current.app.genericName || "") : root.current?.kind === "sum" ? "Enter -- скопіювати" : ""
-            color: Qt.alpha("#ffffff", 0.6)
+            color: Qt.alpha(Theme.text, 0.6)
             font.family: "Montserrat"
             font.pixelSize: Math.round(18 * root.s)
         }
@@ -401,7 +401,7 @@ Item {
                 height: width
                 radius: width / 2
                 anchors.verticalCenter: parent.verticalCenter
-                color: index === root.page ? root.pult.accent : Qt.alpha("#ffffff", 0.3)
+                color: index === root.page ? root.pult.accent : Qt.alpha(Theme.text, 0.3)
 
                 MouseArea {
                     anchors.fill: parent
@@ -430,7 +430,7 @@ Item {
                 width: (root.width - 70 * root.s) / 8
                 height: width
                 radius: 14 * root.s
-                color: index === root.chosen || emojiArea.containsMouse ? Qt.alpha("#ffffff", 0.1) : "transparent"
+                color: index === root.chosen || emojiArea.containsMouse ? Qt.alpha(Theme.text, 0.1) : "transparent"
                 border.width: index === root.chosen ? 1 : 0
                 border.color: root.pult.accent
 

@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Io
 import qs.modules.bar
 import qs.services
+import qs.config
 
 // «Калькулятор»: рахує qalc (libqalculate: одиниці, валюти, функції), а без нього -- простий
 // обчислювач із services/Apps. Друкуєш одразу з клавіатури або тиснеш клавіші; Enter кладе
@@ -149,7 +150,7 @@ Item {
             horizontalAlignment: Text.AlignRight
             text: root.pult.calcText
             onTextEdited: root.pult.calcText = text
-            color: Qt.alpha("#ffffff", 0.7)
+            color: Qt.alpha(Theme.text, 0.7)
             selectionColor: Qt.alpha(root.pult.accent, 0.5)
             font.family: "Montserrat"
             font.pixelSize: Math.round(30 * root.s)
@@ -174,7 +175,7 @@ Item {
                 anchors.right: parent.right
                 visible: !field.text
                 text: root.hasQalc ? "друкуй: 2^10, sqrt(2), 5 km to mi, 100 USD to UAH" : "друкуй приклад"
-                color: Qt.alpha("#ffffff", 0.3)
+                color: Qt.alpha(Theme.text, 0.3)
                 font.family: "Montserrat"
                 font.pixelSize: Math.round(20 * root.s)
             }
@@ -199,7 +200,7 @@ Item {
         Text {
             anchors.right: parent.right
             text: root.result ? "клік по числу -- скопіювати" : ""
-            color: Qt.alpha("#ffffff", 0.35)
+            color: Qt.alpha(Theme.text, 0.35)
             font.family: "Montserrat"
             font.pixelSize: Math.round(14 * root.s)
         }
@@ -227,14 +228,14 @@ Item {
                 width: 76 * root.s
                 height: 66 * root.s
                 radius: 18 * root.s
-                color: equals ? root.pult.accent : area.pressed ? Qt.alpha("#ffffff", 0.2) : area.containsMouse ? Qt.alpha("#ffffff", 0.1) : Qt.alpha("#ffffff", 0.04)
+                color: equals ? root.pult.accent : area.pressed ? Qt.alpha(Theme.text, 0.2) : area.containsMouse ? Qt.alpha(Theme.text, 0.1) : Qt.alpha(Theme.text, 0.04)
                 border.width: equals ? 0 : 1
-                border.color: Qt.alpha("#ffffff", 0.08)
+                border.color: Qt.alpha(Theme.text, 0.08)
 
                 Text {
                     anchors.centerIn: parent
                     text: key.modelData
-                    color: key.equals ? "#050505" : key.op ? root.pult.accent : "#ffffff"
+                    color: key.equals ? "#050505" : key.op ? root.pult.accent : Theme.text
                     font.family: "Montserrat"
                     font.weight: key.op || key.equals ? Font.DemiBold : Font.Normal
                     font.pixelSize: Math.round(26 * root.s)
@@ -277,7 +278,7 @@ Item {
                     Text {
                         id: tabLabel
                         text: parent.modelData.label
-                        color: Qt.alpha("#ffffff", parent.on ? 1 : 0.55)
+                        color: Qt.alpha(Theme.text, parent.on ? 1 : 0.55)
                         font.family: "Montserrat"
                         font.weight: parent.on ? Font.Medium : Font.Normal
                         font.pixelSize: Math.round(17 * root.s)
@@ -316,7 +317,7 @@ Item {
                 width: parent.width
                 wrapMode: Text.WordWrap
                 text: "Тут з'являться приклади, щойно натиснеш Enter або =."
-                color: Qt.alpha("#ffffff", 0.4)
+                color: Qt.alpha(Theme.text, 0.4)
                 font.family: "Montserrat"
                 font.pixelSize: Math.round(16 * root.s)
             }
@@ -334,7 +335,7 @@ Item {
                         horizontalAlignment: Text.AlignRight
                         elide: Text.ElideLeft
                         text: modelData.expr
-                        color: Qt.alpha("#ffffff", 0.5)
+                        color: Qt.alpha(Theme.text, 0.5)
                         font.family: "Montserrat"
                         font.pixelSize: Math.round(15 * root.s)
                     }
@@ -345,7 +346,7 @@ Item {
                         horizontalAlignment: Text.AlignRight
                         elide: Text.ElideLeft
                         text: "= " + modelData.result
-                        color: "#ffffff"
+                        color: Theme.text
                         font.family: "Montserrat"
                         font.pixelSize: Math.round(19 * root.s)
                     }
@@ -374,7 +375,7 @@ Item {
                 width: parent.width
                 wrapMode: Text.WordWrap
                 text: root.hasQalc ? "Набери число -- тут буде воно в милях, фунтах, °F і гривнях." : "Перетворення вміє лише qalc (libqalculate)."
-                color: Qt.alpha("#ffffff", 0.4)
+                color: Qt.alpha(Theme.text, 0.4)
                 font.family: "Montserrat"
                 font.pixelSize: Math.round(16 * root.s)
             }
@@ -390,7 +391,7 @@ Item {
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
                         text: modelData.label
-                        color: Qt.alpha("#ffffff", 0.55)
+                        color: Qt.alpha(Theme.text, 0.55)
                         font.family: "Montserrat"
                         font.pixelSize: Math.round(15 * root.s)
                     }
@@ -399,7 +400,7 @@ Item {
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
                         text: modelData.value
-                        color: "#ffffff"
+                        color: Theme.text
                         font.family: "Montserrat"
                         font.pixelSize: Math.round(17 * root.s)
                     }

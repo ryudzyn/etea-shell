@@ -105,7 +105,7 @@ Scope {
             Rectangle {
                 anchors.fill: parent
                 radius: 22
-                color: Qt.rgba(0.025, 0.025, 0.035, 0.86)
+                color: Qt.rgba(Theme.bg.r, Theme.bg.g, Theme.bg.b, 0.88) // фон гами
                 border.width: 1
                 border.color: Qt.alpha(root.tint, 0.16)
             }
@@ -116,6 +116,7 @@ Scope {
                 property real time: 0
                 property vector2d resolution: Qt.vector2d(width, height)
                 property color tint: root.tint
+                property color second: Theme.second
 
                 x: root.side === "right" ? -width / 2 : card.width - width / 2
                 y: 18

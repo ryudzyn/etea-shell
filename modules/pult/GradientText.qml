@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import qs.config
 
 // Великий заголовок градієнтом: згори біле, донизу -- колір місця.
 Item {
@@ -10,7 +11,7 @@ Item {
     property alias horizontalAlignment: label.horizontalAlignment
     property alias lineHeight: label.lineHeight
     property real maxWidth: 0
-    property color glare: "#ffffff"
+    property color glare: Theme.text
     property color tint: "#ff6a4a"
 
     implicitWidth: label.implicitWidth

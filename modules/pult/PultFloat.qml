@@ -63,7 +63,7 @@ PanelWindow {
         width: (root.pin.id === "music" ? 420 : 300) * root.s
         height: (root.pin.id === "music" ? 120 : 150) * root.s
         radius: 22 * root.s
-        color: Qt.rgba(0.02, 0.02, 0.03, 0.88)
+        color: Qt.rgba(Theme.bg.r, Theme.bg.g, Theme.bg.b, 0.9)
         border.width: 1
         border.color: Qt.alpha(root.pult.accent, 0.55)
 
@@ -95,7 +95,7 @@ PanelWindow {
             anchors.rightMargin: 14 * root.s
             anchors.topMargin: 8 * root.s
             text: "×"
-            color: Qt.alpha("#ffffff", closeArea.containsMouse ? 1 : 0.45)
+            color: Qt.alpha(Theme.text, closeArea.containsMouse ? 1 : 0.45)
             font.family: "Montserrat"
             font.pixelSize: Math.round(22 * root.s)
 
@@ -145,7 +145,7 @@ PanelWindow {
                 y: parent.height - 22 * root.s
                 width: parent.width - 44 * root.s
                 height: 2
-                color: Qt.alpha("#ffffff", 0.12)
+                color: Qt.alpha(Theme.text, 0.12)
 
                 Rectangle {
                     width: parent.width * Math.max(0, Math.min(1, clock.done))
@@ -168,7 +168,7 @@ PanelWindow {
                 width: 52 * root.s
                 height: width
                 radius: width / 2
-                color: "#ffffff"
+                color: Theme.text
 
                 Icon {
                     anchors.centerIn: parent
@@ -242,7 +242,7 @@ PanelWindow {
                     width: parent.width
                     elide: Text.ElideRight
                     text: root.player?.trackTitle || "Тиша"
-                    color: "#ffffff"
+                    color: Theme.text
                     font.family: "Montserrat"
                     font.weight: Font.DemiBold
                     font.pixelSize: Math.round(19 * root.s)
@@ -252,7 +252,7 @@ PanelWindow {
                     width: parent.width
                     elide: Text.ElideRight
                     text: root.player?.trackArtist ?? ""
-                    color: Qt.alpha("#ffffff", 0.6)
+                    color: Qt.alpha(Theme.text, 0.6)
                     font.family: "Montserrat"
                     font.pixelSize: Math.round(14 * root.s)
                 }
@@ -269,7 +269,7 @@ PanelWindow {
                             required property var modelData
                             name: modelData.icon
                             size: Math.round(24 * root.s)
-                            tint: "#ffffff"
+                            tint: Theme.text
 
                             MouseArea {
                                 anchors.fill: parent
