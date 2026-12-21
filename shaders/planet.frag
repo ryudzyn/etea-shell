@@ -18,6 +18,7 @@ layout(std140, binding = 0) uniform buf {
     float sunLat;    // широта, над якою сонце в зеніті (пори року), радіани, північ +
     vec4 rim;
     float kind;      // 0: планета з текстурою, 1: Сонце (світить саме), 2: Церера в поясі астероїдів
+    float sunTurn;   // поворот сонця від звичного, радіани: 0 -- як завжди; екран блокування світить майже спереду
 };
 
 layout(binding = 1) uniform sampler2D surface;
@@ -159,7 +160,8 @@ vec4 belt(vec2 p, float aa) {
 }
 
 void main() {
-    SUN = vec3(cos(sunLat) * sin(SUN_PHI), -sin(sunLat), cos(sunLat) * cos(SUN_PHI));
+    float phi = SUN_PHI + sunTurn;
+    SUN = vec3(cos(sunLat) * sin(phi), -sin(sunLat), cos(sunLat) * cos(phi));
     vec2 px = qt_TexCoord0 * resolution;
 
     if (mode < 0.5) {

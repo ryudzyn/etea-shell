@@ -38,6 +38,15 @@ ColumnLayout {
 
     SettingChoice {
         visible: Config.lockWith === "etea"
+        label: Lang.t("Scène")
+        hint: Lang.t("Éclipse : la planète du bureau dans ses anneaux, l'heure et la musique autour.")
+        options: [{ id: "eclipse", label: Lang.t("Éclipse") }, { id: "classic", label: Lang.t("Paysage") }]
+        current: Config.lockScene
+        onPicked: id => Config.lockScene = id
+    }
+
+    SettingChoice {
+        visible: Config.lockWith === "etea" && Config.lockScene === "classic"
         label: Lang.t("Premier écran")
         hint: Lang.t("Ce que tu vois avant de taper. Le ciel étoilé vient ensuite.")
         options: [{ id: "world", label: Lang.t("Ton monde") }, { id: "image", label: Lang.t("Une image") }]

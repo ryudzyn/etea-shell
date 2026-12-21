@@ -272,10 +272,26 @@ Scope {
 
             color: "black"
 
-            LockScene {
+            // focus: інакше клавіатура не дійде до сцени всередині Loader
+            Loader {
                 anchors.fill: parent
-                lock: root
-                main: surface.screen?.name === root.mainScreen
+                focus: true
+                sourceComponent: Config.lockScene === "classic" ? classicScene : eclipseScene
+
+                Component {
+                    id: eclipseScene
+                    EclipseScene {
+                        lock: root
+                        main: surface.screen?.name === root.mainScreen
+                    }
+                }
+                Component {
+                    id: classicScene
+                    LockScene {
+                        lock: root
+                        main: surface.screen?.name === root.mainScreen
+                    }
+                }
             }
         }
     }
@@ -303,10 +319,23 @@ Scope {
             active: Menus.lockPreview
             focus: true
 
-            sourceComponent: LockScene {
-                lock: root
-                main: true
-                preview: true
+            sourceComponent: Config.lockScene === "classic" ? classicPreview : eclipsePreview
+
+            Component {
+                id: eclipsePreview
+                EclipseScene {
+                    lock: root
+                    main: true
+                    preview: true
+                }
+            }
+            Component {
+                id: classicPreview
+                LockScene {
+                    lock: root
+                    main: true
+                    preview: true
+                }
             }
         }
     }
