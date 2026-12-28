@@ -11,6 +11,7 @@ import qs.services
 // Every shortcut in one place: ETEA's own first, then the ones from your Hyprland config
 // that carry a description, grouped the way the description names them ("Window: Move").
 // Read from Hyprland each time it opens, so it never goes stale. Super + / or Escape closes.
+// Під halley -- з його конфігу (розділ keybinds:), дії перекладені нижче (halleyActions).
 Scope {
     id: root
 
@@ -34,6 +35,134 @@ Scope {
         { mods: 64, key: "Slash", keys: "Super + /", label: "Ці підказки" },
         { mods: 64, key: "mouse:272", keys: "Super + перетягування", label: "Посунути віджет або вікно" }
     ]
+    // ---- halley ----
+    readonly property bool halley: Quickshell.env("XDG_CURRENT_DESKTOP") === "Halley"
+    readonly property string halleyConfig: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/halley/halley.rune"
+    readonly property var halleyGroups: ["Вікна", "Полотно", "Фокус", "Столи", "Плитки", "ETEA", "Програми", "Січ", "Знімки й запис", "Звук", "Сесія", "Інше"]
+    // Вбудовані дії halley: [група, що робить]
+    readonly property var halleyActions: ({
+        "close-focused": ["Вікна", "Закрити вікно"],
+        "toggle-fullscreen": ["Вікна", "На весь екран"],
+        "maximize-focused": ["Вікна", "Розгорнути"],
+        "toggle-focused-pin": ["Вікна", "Шпилька: вікно стоїть на місці екрана поверх усіх"],
+        "toggle-pins-hidden": ["Вікна", "Сховати / показати пришпилені"],
+        "arrange-visible": ["Вікна", "Розкласти видимі вікна мозаїкою, ще раз -- назад"],
+        "move-window": ["Вікна", "Посунути вікно"],
+        "resize-window": ["Вікна", "Змінити розмір вікна"],
+        "carry": ["Вікна", "Підхопити вікно (Carry)"],
+        "carry-drop": ["Вікна", "Покласти підхоплене тут"],
+        "carry-drawer": ["Вікна", "Що несеш"],
+        "zoom-fit": ["Полотно", "Віддалити й показати все"],
+        "zoom-in": ["Полотно", "Наблизити"],
+        "zoom-out": ["Полотно", "Віддалити"],
+        "zoom-reset": ["Полотно", "Звичайний масштаб"],
+        "browse": ["Полотно", "Вікна поза видом і з інших столів"],
+        "bring-back": ["Полотно", "Повернути взяте назад"],
+        "center-last-focused": ["Полотно", "До останнього вікна"],
+        "drag-pan": ["Полотно", "Тягнути полотно разом з вікном"],
+        "pan-field": ["Полотно", "Тягнути полотно (по порожньому)"],
+        "pan-field-always": ["Полотно", "Тягнути полотно звідусіль"],
+        "cycle-focus": ["Фокус", "Недавні вікна"],
+        "cycle-focus-backward": ["Фокус", "Недавні вікна, назад"],
+        "tiling": ["Плитки", "Розкласти плитками"],
+        "tile-toggle": ["Плитки", "Вікно: плитка чи вільне"],
+        "screenshot": ["Знімки й запис", "Знімок засобами halley"],
+        "reload": ["Сесія", "Перечитати конфіг halley"],
+        "quit": ["Сесія", "Вийти з halley (спитає)"]
+    })
+    // Команди -- за початком; довші перед коротшими
+    readonly property var halleyCommands: [
+        ["etea-ipc orbit", "ETEA", "Орбіта: столи та їхні вікна"],
+        ["etea-ipc panels right", "ETEA", "Центр керування і сповіщення"],
+        ["etea-ipc settings", "ETEA", "Налаштування"],
+        ["etea-ipc deck", "ETEA", "Nebula Deck"],
+        ["etea-ipc pult", "ETEA", "Пульт"],
+        ["etea-ipc clipboard", "ETEA", "Історія буфера обміну"],
+        ["etea-ipc wake", "ETEA", "Не гасити екран"],
+        ["etea-ipc cheatsheet", "ETEA", "Ці підказки"],
+        ["etea-ipc capture", "Знімки й запис", "Захоплення екрана, Tab -- запис"],
+        ["default-terminal", "Програми", "Термінал"],
+        ["fuzzel", "Програми", "Запуск програм"],
+        ["kando", "Програми", "Меню Kando"],
+        ["nebula-hub-desktop", "Програми", "Nebula Hub"],
+        ["qalculate", "Програми", "Калькулятор"],
+        ["sich toggle dictate", "Січ", "Диктування: натиснув -- говориш, ще раз -- вставляє"],
+        ["sich toggle", "Січ", "Голосова команда: натиснув -- говориш, ще раз -- виконує"],
+        ["sich type", "Січ", "Написати команду текстом"],
+        ["nebula-screenshot-satty", "Знімки й запис", "Скріншот з редактором"],
+        ["sh -c 'grim", "Знімки й запис", "Скріншот у буфер"],
+        ["nebula-ocr-wl", "Знімки й запис", "Розпізнати текст з екрана"],
+        ["nebula-color-picker-wl", "Знімки й запис", "Піпетка"],
+        ["nebula-record-toggle", "Знімки й запис", "Запис екрана"],
+        ["pavucontrol", "Звук", "Мікшер звуку"],
+        ["wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+", "Звук", "Гучніше"],
+        ["wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-", "Звук", "Тихіше"],
+        ["wpctl set-mute", "Звук", "Без звуку"],
+        ["nebula-lock", "Сесія", "Заблокувати"]
+    ]
+    // Цілі ряди однакових дій -- одним рядком: [дія, група, що робить, клавіші замість останньої]
+    readonly property var halleyFamilies: [
+        [/^workspace-\d+$/, "Столи", "Перелетіти на стіл", "1 … 0"],
+        [/^move-to-workspace-\d+$/, "Столи", "Відправити вікно на стіл, лишитись тут", "1 … 0"],
+        [/^focus-(left|right|up|down)$/, "Фокус", "Сусіднє вікно в напрямку", "← → ↑ ↓"],
+        [/^monitor-focus /, "Фокус", "Сусідній монітор", "← → ↑ ↓"],
+        [/^(tile-move |resize-window-)/, "Вікна", "Розмір вікна (у плитках -- посунути плитку)", "← → ↑ ↓"]
+    ]
+
+    function halleyKey(key) {
+        const names = {
+            super: "Super", shift: "Shift", ctrl: "Ctrl", alt: "Alt",
+            left: "←", right: "→", up: "↑", down: "↓",
+            "scroll-up": "коліщатко ↑", "scroll-down": "коліщатко ↓",
+            "click-left": "перетягування", "click-right": "правою, тягнути", "click-middle": "середня кнопка",
+            print: "Print", escape: "Esc", minus: "−", equal: "=", space: "Пробіл", tab: "Tab",
+            slash: "/", comma: ",", period: ".",
+            xf86audioraisevolume: "Гучність +", xf86audiolowervolume: "Гучність −", xf86audiomute: "Без звуку"
+        };
+        const k = key.toLowerCase();
+        return names[k] ?? (k.length === 1 ? k.toUpperCase() : key);
+    }
+
+    function halleyCombo(combo) {
+        return combo.replace(/\$var\.mod/g, "super").split("+").map(root.halleyKey);
+    }
+
+    function buildHalley(text) {
+        const found = root.halleyGroups.map(name => ({ name: name, binds: [] }));
+        // Та сама дія на інших клавішах -- у той самий рядок: «Super + = · Super + коліщатко ↑»
+        const add = (group, keys, label) => {
+            const list = (found.find(g => g.name === group) ?? found[found.length - 1]).binds;
+            const same = list.find(b => b.label === label);
+            if (!same)
+                list.push({ keys: keys, label: label });
+            else if (!same.keys.split(" · ").includes(keys))
+                same.keys += " · " + keys;
+        };
+        let inside = false;
+        for (const line of text.split("\n")) {
+            if (/^keybinds:/.test(line)) {
+                inside = true;
+                continue;
+            }
+            if (!inside)
+                continue;
+            if (/^end\b/.test(line))
+                break;
+            const m = line.match(/^\s*"([^"]+)"\s+"([^"]+)"/);
+            if (!m)
+                continue;
+            const keys = root.halleyCombo(m[1]), action = m[2];
+            const family = root.halleyFamilies.find(f => f[0].test(action));
+            if (family) {
+                add(family[1], keys.slice(0, -1).concat([family[3]]).join(" + "), family[2]);
+                continue;
+            }
+            const known = root.halleyActions[action] ?? root.halleyCommands.find(c => action.startsWith(c[0]))?.slice(1);
+            add(known?.[0] ?? "Інше", keys.join(" + "), known?.[1] ?? action);
+        }
+        root.groups = found.filter(g => g.binds.length);
+    }
+
     // Ті самі дії, що вже описані рядком вище: у шпаргалці другий раз не потрібні
     readonly property var repeats: ["68 Left", "64 mouse_down"]
 
@@ -142,13 +271,13 @@ Scope {
     Process {
         id: reader
 
-        command: ["hyprctl", "binds", "-j"]
+        command: root.halley ? ["cat", root.halleyConfig] : ["hyprctl", "binds", "-j"]
         stdout: StdioCollector {
             onStreamFinished: {
                 try {
-                    root.build(JSON.parse(text));
+                    root.halley ? root.buildHalley(text) : root.build(JSON.parse(text));
                 } catch (error) {
-                    root.build([]);
+                    root.halley ? root.buildHalley("") : root.build([]);
                 }
             }
         }
