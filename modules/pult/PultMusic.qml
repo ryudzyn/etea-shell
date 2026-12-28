@@ -359,6 +359,8 @@ Item {
 
     // Звук: куди грає (клік -- туди) і хто грає (гучність кожної програми)
     Row {
+        id: soundLists
+
         anchors.top: tabs.bottom
         anchors.topMargin: 26 * root.s
         width: header.width
@@ -489,6 +491,18 @@ Item {
                 }
             }
         }
+    }
+
+    // Під списками «Звуку» -- текст пісні, що друкується як код
+    LyricsCode {
+        anchors.top: soundLists.bottom
+        anchors.topMargin: 22 * root.s
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 24 * root.s
+        width: header.width
+        visible: root.tab === "sound"
+        s: root.s
+        accent: root.pult.accent
     }
 
     // Гучність: дуга, ручка-іскра, велике число
