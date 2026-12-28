@@ -350,7 +350,7 @@ Scope {
                     text: Lang.t("Raccourcis")
                     color: Theme.text
                     font.family: Theme.font
-                    font.pixelSize: 30
+                    font.pixelSize: 34
                     font.weight: Font.Light
                 }
 
@@ -373,7 +373,7 @@ Scope {
                         verticalAlignment: TextInput.AlignVCenter
                         color: Theme.text
                         font.family: Theme.font
-                        font.pixelSize: 14
+                        font.pixelSize: 16
                         clip: true
                         onTextChanged: root.search = text
                         Keys.onEscapePressed: root.open = false
@@ -386,7 +386,7 @@ Scope {
                         text: Lang.t("Chercher un raccourci")
                         color: Qt.alpha(Theme.text, 0.4)
                         font.family: Theme.font
-                        font.pixelSize: 14
+                        font.pixelSize: 16
                     }
                 }
             }
@@ -454,7 +454,7 @@ Scope {
                                             text: group.modelData.name
                                             color: Theme.windowLit
                                             font.family: Theme.font
-                                            font.pixelSize: 13
+                                            font.pixelSize: 16
                                             font.weight: Font.Medium
                                         }
 
@@ -471,8 +471,8 @@ Scope {
 
                                                 Rectangle {
                                                     Layout.alignment: Qt.AlignTop
-                                                    implicitWidth: keys.implicitWidth + 16
-                                                    implicitHeight: 24
+                                                    implicitWidth: keys.implicitWidth + 20
+                                                    implicitHeight: 30
                                                     radius: 0
                                                     color: Qt.alpha(Theme.windowLit, 0.14)
                                                     border.width: 1
@@ -485,7 +485,7 @@ Scope {
                                                         text: bind.modelData.keys
                                                         color: Theme.text
                                                         font.family: Theme.font
-                                                        font.pixelSize: 11
+                                                        font.pixelSize: 14
                                                     }
                                                 }
 
@@ -495,7 +495,7 @@ Scope {
                                                     wrapMode: Text.WordWrap
                                                     color: Qt.alpha(Theme.text, 0.8)
                                                     font.family: Theme.font
-                                                    font.pixelSize: 12
+                                                    font.pixelSize: 15
                                                 }
                                             }
                                         }
