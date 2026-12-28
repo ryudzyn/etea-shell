@@ -1,11 +1,14 @@
 import QtQuick
+import QtQuick.Window
 import Quickshell
 import qs.services
 import qs.config
 
 // «Радіо»: жива Земля, на ній -- точки міст, де є радіостанції (radio-browser.info через
 // Radio). Тягни -- крутиться в будь-який бік, коліщатко -- ближче, клік по точці -- грає
-// її найпопулярніша станція, решта -- у списку праворуч. День і ніч на глобусі -- як зараз.
+// її найпопулярніша станція, решта -- у списку. День і ніч на глобусі -- як зараз.
+// Планета -- у порожній правій частині Пульта на всю висоту екрана; вкладка лишається
+// списку станцій. Якщо праворуч тісно (вузький екран) -- глобус угорі вкладки, як раніше.
 Item {
     id: root
 
@@ -21,10 +24,26 @@ Item {
     property var shown: Radio.place // місто, чий список праворуч
     property var hovered: null
 
-    // Пульт високий і вузький: глобус угорі на всю ширину, місто й станції під ним
-    readonly property real side: Math.min(width, height * 0.76)
-    readonly property real cx: width / 2
-    readonly property real cy: side / 2
+    // Де вкладка на екрані: від цього -- місце праворуч від неї
+    property point origin: Qt.point(0, 0)
+    function measure() {
+        origin = root.mapToItem(null, 0, 0);
+    }
+    onWidthChanged: measure()
+    Timer {
+        // Пульт з'являється з невеликим зсувом -- міряємо, коли він став на місце
+        interval: 450
+        running: true
+        onTriggered: root.measure()
+    }
+    readonly property real gap: 70 * s
+    readonly property real roomW: Window.width - origin.x - root.width - gap
+    readonly property bool outside: roomW > 420 * s
+
+    // Праворуч планета більша за місце й заходить за край екрана -- дзеркало планети Пульта зліва
+    readonly property real side: outside ? Math.min(globe.width * 1.2, globe.height * 0.9) : Math.min(globe.width, globe.height)
+    readonly property real cx: outside ? globe.width * 0.58 : globe.width / 2
+    readonly property real cy: globe.height / 2
     readonly property real radius: side / 2 * 0.98 * zoom
 
     // ---- геометрія, та сама, що в shaders/radio-globe.frag ----
@@ -102,8 +121,10 @@ Item {
     Item {
         id: globe
 
-        width: root.width
-        height: root.side
+        x: root.outside ? root.width + root.gap : 0
+        y: root.outside ? -root.origin.y : 0
+        width: root.outside ? root.roomW : root.width
+        height: root.outside ? Window.height : Math.min(root.width, root.height * 0.76)
         clip: true
 
         // Чиста денна Земля без хмар: міста й узбережжя видно, а жива текстура з хмарами
@@ -277,8 +298,8 @@ Item {
     Item {
         id: info
 
-        anchors.top: globe.bottom
-        anchors.topMargin: 14 * root.s
+        anchors.top: root.outside ? parent.top : globe.bottom
+        anchors.topMargin: root.outside ? 0 : 14 * root.s
         anchors.bottom: parent.bottom
         width: parent.width
 
