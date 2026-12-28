@@ -184,7 +184,11 @@ Singleton {
             Qt.openUrlExternally(`https://duckduckgo.com/?q=${encodeURIComponent(entry.query)}`);
             break;
         case "command":
-            Hyprland.dispatch(`hl.dsp.exec_cmd(${JSON.stringify(entry.command)})`);
+            // Під halley немає Hyprland, тож запускаємо самі
+            if (Quickshell.env("XDG_CURRENT_DESKTOP") === "Halley")
+                Quickshell.execDetached(["sh", "-c", entry.command]);
+            else
+                Hyprland.dispatch(`hl.dsp.exec_cmd(${JSON.stringify(entry.command)})`);
             break;
         }
     }
