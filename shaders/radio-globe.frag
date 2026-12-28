@@ -16,6 +16,7 @@ layout(std140, binding = 0) uniform buf {
     float lon0;    // довгота в центрі, радіани
     vec3 sun;      // напрям на сонце у світових координатах (як у place нижче)
     vec4 rim;
+    vec2 fade;     // x, де глобус зовсім прозорий, і x, де вже видно повністю
 };
 
 layout(binding = 1) uniform sampler2D surface;
@@ -64,5 +65,7 @@ void main() {
         out_ = vec4(body * a, a) + out_ * (1.0 - a);
     }
 
+    // Ліворуч, за колонкою Пульта, глобус м'яко тане, а не обрізається
+    out_ *= smoothstep(fade.x, fade.y, px.x);
     fragColor = out_ * qt_Opacity;
 }

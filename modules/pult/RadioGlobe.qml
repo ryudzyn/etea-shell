@@ -40,10 +40,14 @@ Item {
     readonly property real roomW: Window.width - origin.x - root.width - gap
     readonly property bool outside: roomW > 420 * s
 
+    // Праворуч глобус малюється на всю ширину екрана, а місце для нього (і для миші) --
+    // праворуч від колонки; лівіше він м'яко тане за колонкою, а не обрізається
+    readonly property real roomX: outside ? origin.x + width + gap : 0 // у координатах globe
+    readonly property real roomWidth: outside ? roomW : width
     // Праворуч планета більша за місце й заходить за край екрана -- дзеркало планети Пульта зліва
-    readonly property real side: outside ? Math.min(globe.width * 1.2, globe.height * 0.9) : Math.min(globe.width, globe.height)
+    readonly property real side: outside ? Math.min(roomW * 1.2, globe.height * 0.9) : Math.min(globe.width, globe.height)
     // лівий край планети з запасом на сяйво атмосфери, правий -- за краєм екрана
-    readonly property real cx: outside ? Math.max(side / 2 * 0.98 + 70 * s, globe.width / 2) : globe.width / 2
+    readonly property real cx: outside ? roomX + Math.max(side / 2 * 0.98 + 70 * s, roomW / 2) : globe.width / 2
     readonly property real cy: globe.height / 2
     readonly property real radius: side / 2 * 0.98 * zoom
 
@@ -129,9 +133,9 @@ Item {
     Item {
         id: globe
 
-        x: root.outside ? root.width + root.gap : 0
+        x: root.outside ? -root.origin.x : 0
         y: root.outside ? -root.origin.y : 0
-        width: root.outside ? root.roomW : root.width
+        width: root.outside ? Window.width : root.width
         height: root.outside ? Window.height : Math.min(root.width, root.height * 0.76)
         clip: !root.outside
 
@@ -164,6 +168,8 @@ Item {
             property vector3d sun: root.sun
             property color rim: root.accent
             property var surface: earth
+            // Де тане: зовсім прозоро -- повністю видно, у пікселях по x (вкладка внизу -- без танення)
+            property vector2d fade: root.outside ? Qt.vector2d(root.roomX - 150 * root.s, root.roomX + 40 * root.s) : Qt.vector2d(-2, -1)
 
             fragmentShader: Qt.resolvedUrl("../../shaders/radio-globe.frag.qsb")
         }
@@ -193,11 +199,13 @@ Item {
                 ctx.clearRect(0, 0, width, height);
                 const dot = Math.max(1.4, 1.7 * root.s * Math.sqrt(root.zoom));
                 const front = [], edges = [];
+                // Лівіше за місце глобуса точки тануть разом із ним (див. fade у шейдера)
+                const left = root.outside ? root.roomX : -1e9;
                 for (const place of places) {
                     const p = root.project(place.w);
-                    if (p.z <= 0 || p.x < -dot || p.y < -dot || p.x > width + dot || p.y > height + dot)
+                    if (p.z <= 0 || p.x < left - 60 * root.s || p.y < -dot || p.x > width + dot || p.y > height + dot)
                         continue;
-                    (p.z > 0.3 ? front : edges).push(p);
+                    (p.z > 0.3 && p.x > left ? front : edges).push(p);
                 }
                 // Кожна точка -- світлячок: м'яке сяйво кольору місця і світле ядро
                 const draw = (list, r) => {
@@ -222,7 +230,7 @@ Item {
                     if (!place)
                         continue;
                     const p = root.project(place.w);
-                    if (p.z <= 0)
+                    if (p.z <= 0 || p.x < left)
                         continue;
                     ctx.beginPath();
                     ctx.arc(p.x, p.y, dot * 1.9, 0, 2 * Math.PI);
@@ -261,7 +269,11 @@ Item {
         }
 
         MouseArea {
-            anchors.fill: parent
+            id: hand
+
+            x: root.roomX
+            width: root.roomWidth
+            height: parent.height
             hoverEnabled: true
             cursorShape: root.hovered ? Qt.PointingHandCursor : pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
 
@@ -285,14 +297,14 @@ Item {
                     lastY = mouse.y;
                     root.hovered = null;
                 } else {
-                    root.hovered = root.pick(mouse.x, mouse.y);
+                    root.hovered = root.pick(mouse.x + x, mouse.y);
                 }
             }
             onExited: root.hovered = null
             onClicked: mouse => {
                 if (moved > 6 * root.s)
                     return;
-                const place = root.pick(mouse.x, mouse.y);
+                const place = root.pick(mouse.x + hand.x, mouse.y);
                 if (place)
                     root.tune(place);
             }
@@ -302,7 +314,8 @@ Item {
         }
 
         Text {
-            anchors.centerIn: parent
+            x: root.cx - width / 2
+            y: root.cy - height / 2
             visible: Radio.lookup !== "found"
             text: Radio.lookup === "offline" ? "немає мережі" : "шукаю станції…"
             color: Qt.alpha(Theme.text, 0.6)

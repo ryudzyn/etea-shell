@@ -507,6 +507,7 @@ Item {
 
     // Радіо: глобус з живими станціями світу (вантажиться лише тут)
     Loader {
+        z: -1 // глобус, що тане ліворуч, -- під назвою й кнопками, не поверх
         anchors.top: tabs.bottom
         anchors.topMargin: 22 * root.s
         anchors.bottom: parent.bottom
