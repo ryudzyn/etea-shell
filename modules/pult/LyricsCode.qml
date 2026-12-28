@@ -14,6 +14,21 @@ Item {
 
     clip: true
 
+    // Поверх вікон час потрібен щокадру, інакше слова друкуються ривками (Lyrics.hurry)
+    property bool hurrying: false
+    function watch() {
+        if (visible !== hurrying) {
+            hurrying = visible;
+            hurrying ? Lyrics.hurry() : Lyrics.relax();
+        }
+    }
+    onVisibleChanged: watch()
+    Component.onCompleted: watch()
+    Component.onDestruction: {
+        if (hurrying)
+            Lyrics.relax();
+    }
+
     readonly property color ink: Theme.text
     readonly property color dim: Qt.tint(Theme.bg, Qt.alpha(Theme.text, 0.38))
     readonly property color punct: Qt.tint(Theme.bg, Qt.alpha(Theme.text, 0.55))
@@ -123,13 +138,32 @@ Item {
         onTriggered: root.blink = !root.blink
     }
 
-    readonly property bool typing: Lyrics.index >= 0 && Lyrics.progress < 0.62
-    // Поточний рядок набирається за першу частину свого часу -- як людина, що встигає за співом
+    // Скільки триває спів рядка: склади ÷ темп пісні. Темп -- медіана «складів за секунду»
+    // по рядках без довгих пауз; рядок перед програшем так не розтягується на всю паузу,
+    // а швидкий -- не випереджає спів. Не довше 90% часу до наступного рядка.
+    function syllables(text) {
+        return Math.max(1, (text.toLowerCase().match(/[aeiouyаеєиіїоуюяё]+/g) || []).length);
+    }
+    readonly property var paces: {
+        const lines = Lyrics.lines;
+        const gaps = lines.map((l, i) => (lines[i + 1]?.time ?? l.time + 4) - l.time);
+        const syl = lines.map(l => root.syllables(l.text));
+        const rates = gaps.map((g, i) => g >= 1 && g <= 8 ? syl[i] / g : 0).filter(r => r > 0).sort((a, b) => a - b);
+        const rate = rates.length ? rates[Math.floor(rates.length / 2)] * 1.1 : 3;
+        return gaps.map((g, i) => Math.max(0.4, Math.min(g * 0.9, syl[i] / rate)));
+    }
+    readonly property real typed: {
+        if (Lyrics.lookup !== "found" || Lyrics.index < 0)
+            return 1;
+        const start = Lyrics.lines[Lyrics.index]?.time ?? 0;
+        return Math.max(0, Math.min(1, (Lyrics.now + 0.15 - start) / (root.paces[Lyrics.index] || 1)));
+    }
+    readonly property bool typing: Lyrics.index >= 0 && root.typed < 1
     readonly property string current: {
         if (Lyrics.lookup !== "found" || Lyrics.index < 0)
             return "";
         const c = root.codes[Lyrics.index] ?? "";
-        return c.slice(0, Math.ceil(c.length * Math.min(1, Lyrics.progress / 0.6)));
+        return c.slice(0, Math.ceil(c.length * root.typed));
     }
 
     // Вкладка файлу

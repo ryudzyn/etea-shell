@@ -21,6 +21,18 @@ Singleton {
     function leave() {
         listeners = Math.max(0, listeners - 1);
     }
+
+    // Those on top of the windows (the Pult, its card on screen) need the time every frame:
+    // a step a second shows there as words that stall and jump
+    property int hurried: 0
+
+    function hurry() {
+        hurried += 1;
+    }
+
+    function relax() {
+        hurried = Math.max(0, hurried - 1);
+    }
     readonly property string song: player ? `${player.trackArtist ?? ""}\n${player.trackTitle ?? ""}` : ""
 
     property var lines: [] // { time, text }, in order
@@ -189,14 +201,16 @@ Singleton {
         onTriggered: root.ask()
     }
 
-    // Smooth on an empty page; behind windows, a step a second is plenty
+    // Smooth on an empty page or when someone on top watches; behind windows, a step a second is plenty
+    readonly property bool smooth: Planet.pageEmpty || hurried > 0
+
     FrameAnimation {
-        running: root.singing && Planet.pageEmpty
+        running: root.singing && root.smooth
         onTriggered: root.now = root.guess()
     }
 
     Timer {
-        running: root.singing && !Planet.pageEmpty
+        running: root.singing && !root.smooth
         interval: 1000
         repeat: true
         onTriggered: root.now = root.guess()
