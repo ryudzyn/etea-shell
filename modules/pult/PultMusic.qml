@@ -198,7 +198,7 @@ Item {
             anchors.top: title.bottom
             width: title.maxWidth
             elide: Text.ElideRight
-            text: root.player ? (root.player.trackArtist || root.player.identity || "") : "нічого не грає"
+            text: root.player ? (Radio.artist(root.player) || root.player.identity || "") : "нічого не грає"
             color: Qt.alpha(Theme.text, 0.7)
             font.family: "Montserrat"
             font.pixelSize: Math.round(20 * root.s)
@@ -262,7 +262,7 @@ Item {
         spacing: 30 * root.s
 
         Repeater {
-            model: [{ id: "volume", label: "Гучність" }, { id: "lyrics", label: "Текст" }, { id: "sound", label: "Звук" }]
+            model: [{ id: "volume", label: "Гучність" }, { id: "lyrics", label: "Текст" }, { id: "sound", label: "Звук" }, { id: "radio", label: "Радіо" }]
 
             Item {
                 required property var modelData
@@ -503,6 +503,22 @@ Item {
         visible: root.tab === "sound"
         s: root.s
         accent: root.pult.accent
+    }
+
+    // Радіо: глобус з живими станціями світу (вантажиться лише тут)
+    Loader {
+        anchors.top: tabs.bottom
+        anchors.topMargin: 22 * root.s
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 24 * root.s
+        width: header.width
+        active: root.tab === "radio"
+        visible: active
+
+        sourceComponent: RadioGlobe {
+            s: root.s
+            accent: root.pult.accent
+        }
     }
 
     // Гучність: дуга, ручка-іскра, велике число

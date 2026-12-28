@@ -279,7 +279,7 @@ PanelWindow {
                 Text {
                     width: parent.width
                     elide: Text.ElideRight
-                    text: root.player?.trackArtist ?? ""
+                    text: Radio.artist(root.player)
                     color: Qt.alpha(Theme.text, 0.6)
                     font.family: "Montserrat"
                     font.pixelSize: Math.round(14 * root.s)
