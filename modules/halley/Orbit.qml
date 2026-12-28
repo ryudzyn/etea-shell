@@ -9,7 +9,9 @@ import qs.config
 // розкладених так само, як вони лежать на полотні, а праворуч -- картка вибраної системи:
 // живе прев'ю (той самий solar.frag, перекладений для Qt у crew/etea) і її вікна з назвами.
 // Клік по зорі, цифра або «летіти» -- переліт (`nebula-fly N`), клік по вікну -- до нього.
-// Вікна розносимо по системах за `halleyctl node list --json`: кожне належить найближчій.
+// З halley 0.10 кожна система -- окремий робочий стіл (стіл N = система N, фон малює
+// nebula-config crew/halley/solar.frag), тож вікна системи -- це вікна її столу з
+// `halleyctl window list --json`.
 // Під Hyprland не потрібна -- там Super+Tab відкриває планетну Орбіту (services/Planet.qml).
 // Відкриває halley-бінд Super+Tab: `etea-ipc orbit toggle`. Макет: crew/halley/orbit-mockup.html.
 Scope {
@@ -21,7 +23,7 @@ Scope {
     property var windows: [] // по системі: [{ id, title, icon }]
 
     // Сітка полотна: центр системи = дім (1280, 720) + (gx, gy) * 26000. Мусить збігатися
-    // з sys_center() у solar.frag і nebula-fly у crew/halley/default.nix.
+    // з sys_center() у solar.frag -- з неї прев'ю картки бере, куди дивитись.
     readonly property real home: 1280
     readonly property real homeY: 720
     readonly property real cell: 26000
@@ -50,27 +52,24 @@ Scope {
         open = false;
     }
 
-    function focusWindow(id) {
-        Quickshell.execDetached(["halleyctl", "node", "focus", "id:" + id]);
+    // Спершу стіл вікна, потім саме вікно: фокус через halleyctl не обіцяє сам перемкнути стіл.
+    function focusWindow(win) {
+        Quickshell.execDetached(["sh", "-c", 'halleyctl workspace switch "$1"; exec halleyctl window focus "id:$2"', "orbit", String(win.workspace), String(win.id)]);
+        current = win.workspace;
         open = false;
     }
 
-    // Перетягування вікна з картки на іншу зорю: вікно переїжджає в ту систему.
-    // `node list` дає центр вікна, а `node move to` ставить лівий верхній кут (перевірено
-    // на вкладеному halley 2026-12-15). Кілька вікон лягають сходинкою, щоб не накривати
-    // одне одне повністю. Halley не рухає вікна на весь екран, розгорнуті й у кластері --
-    // тоді під карткою з'являється його відповідь.
+    // Перетягування вікна з картки на іншу зорю: вікно переїжджає на стіл тієї системи
+    // (`halleyctl workspace move N id:ID`), а ти лишаєшся де був. Якщо halley відмовить,
+    // під карткою з'являється його відповідь.
     property var dragging: null // вікно, яке тягнуть: { id, title, icon, w, h }
     property point dragAt: Qt.point(0, 0)
     property int dropTarget: -1
     property string moveError: ""
 
     function moveWindow(win, target) {
-        const s = systems[target], n = (windows[target] ?? []).length;
-        const x = Math.round(home + s.gx * cell - win.w / 2 + n * 80);
-        const y = Math.round(homeY + s.gy * cell - win.h / 2 + n * 60);
         moveError = "";
-        mover.command = ["halleyctl", "node", "move", "to", String(x), String(y), "id:" + win.id];
+        mover.command = ["halleyctl", "workspace", "move", String(systems[target].n), "id:" + win.id];
         mover.running = true;
     }
 
@@ -164,61 +163,38 @@ Scope {
         }
     }
 
-    // Вікна і кластери одним запуском: спершу `node list`, далі після рядка "@@" -- `cluster
-    // info` кожного кластера. Члени кластера в `node list` мають застарілі координати (там,
-    // де їх зібрали), тож для них беремо місце ядра кластера -- core_x/core_y дає наш патч
-    // nebula-config pkgs/halley/cluster-core-pos.patch; без нього лишаються старі координати.
+    // Вікна всіх столів: `window list --json` групує їх за моніторами, у кожного є номер
+    // столу. Діалоги (з батьком) не показуємо -- вони йдуть разом зі своїм вікном.
     Process {
         id: nodes
 
-        command: ["sh", "-c", "halleyctl node list --json; for id in $(halleyctl cluster list --json 2>/dev/null | sed -n 's/^ *\"id\": \\([0-9]*\\),*$/\\1/p'); do echo '@@'; halleyctl cluster info id:$id --json; done"]
+        command: ["halleyctl", "window", "list", "--json"]
         stdout: StdioCollector {
             onStreamFinished: {
                 const found = root.systems.map(() => []);
-                const parts = text.split("\n@@\n");
                 let outputs = [];
                 try {
-                    outputs = JSON.parse(parts[0]);
+                    outputs = JSON.parse(text);
                 } catch (e) {
                     root.windows = found;
                     return;
                 }
-                const inCluster = {}; // id вікна -> { x, y, name }
-                for (const part of parts.slice(1)) {
-                    try {
-                        const info = JSON.parse(part);
-                        for (const member of info.members ?? [])
-                            inCluster[member.id] = {
-                                x: info.core_x ?? member.x,
-                                y: info.core_y ?? member.y,
-                                name: info.summary?.name ?? ""
-                            };
-                    } catch (e) {}
-                }
                 for (const output of outputs) {
-                    for (const node of output.nodes ?? []) {
-                        if (node.kind !== "Surface" || node.parent !== null)
+                    for (const win of output.windows ?? []) {
+                        if (win.parent !== null && win.parent !== undefined)
                             continue;
-                        const cluster = inCluster[node.id];
-                        const nx = cluster ? cluster.x : node.x, ny = cluster ? cluster.y : node.y;
-                        let best = 0, bestDistance = Infinity;
-                        root.systems.forEach((s, i) => {
-                            const d = Math.hypot(nx - (root.home + s.gx * root.cell), ny - (root.homeY + s.gy * root.cell));
-                            if (d < bestDistance) {
-                                bestDistance = d;
-                                best = i;
-                            }
-                        });
+                        const index = root.systems.findIndex(s => s.n === win.workspace);
+                        if (index < 0)
+                            continue;
                         // Ігри Steam (steam_app_N) власного .desktop не мають -- значок Steam
-                        const appId = (node.app_id ?? "").startsWith("steam_app_") ? "steam" : (node.app_id ?? "");
+                        const appId = (win.app_id ?? "").startsWith("steam_app_") ? "steam" : (win.app_id ?? "");
                         const app = DesktopEntries.heuristicLookup(appId);
-                        found[best].push({
-                            id: node.id,
-                            title: node.title || app?.name || appId,
+                        found[index].push({
+                            id: win.id,
+                            workspace: win.workspace,
+                            title: win.title || app?.name || appId,
                             icon: Quickshell.iconPath(app?.icon ?? appId, true),
-                            w: node.width,
-                            h: node.height,
-                            cluster: cluster ? cluster.name : ""
+                            pinned: win.pinned === true
                         });
                     }
                 }
@@ -629,7 +605,7 @@ Scope {
                                 anchors.verticalCenter: parent.verticalCenter
                                 elide: Text.ElideRight
                                 textFormat: Text.StyledText
-                                text: row.modelData.cluster ? `${row.modelData.title.replace(/&/g, "&amp;").replace(/</g, "&lt;")} <font color="#80ffffff">· кластер «${row.modelData.cluster}»</font>` : row.modelData.title
+                                text: row.modelData.pinned ? `${row.modelData.title.replace(/&/g, "&amp;").replace(/</g, "&lt;")} <font color="#80ffffff">· пришпилене</font>` : row.modelData.title.replace(/&/g, "&amp;").replace(/</g, "&lt;")
                                 color: Theme.text
                                 font.family: Theme.font
                                 font.pixelSize: 13
@@ -665,7 +641,7 @@ Scope {
                                     root.dragging = null;
                                     root.dropTarget = -1;
                                     if (!win)
-                                        root.focusWindow(row.modelData.id);
+                                        root.focusWindow(row.modelData);
                                     else if (target >= 0 && target !== root.selected)
                                         root.moveWindow(win, target);
                                 }
