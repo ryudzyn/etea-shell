@@ -36,13 +36,14 @@ Item {
         running: true
         onTriggered: root.measure()
     }
-    readonly property real gap: 70 * s
+    readonly property real gap: 24 * s
     readonly property real roomW: Window.width - origin.x - root.width - gap
     readonly property bool outside: roomW > 420 * s
 
     // Праворуч планета більша за місце й заходить за край екрана -- дзеркало планети Пульта зліва
     readonly property real side: outside ? Math.min(globe.width * 1.2, globe.height * 0.9) : Math.min(globe.width, globe.height)
-    readonly property real cx: outside ? globe.width * 0.58 : globe.width / 2
+    // лівий край планети з запасом на сяйво атмосфери, правий -- за краєм екрана
+    readonly property real cx: outside ? Math.max(side / 2 * 0.98 + 70 * s, globe.width / 2) : globe.width / 2
     readonly property real cy: globe.height / 2
     readonly property real radius: side / 2 * 0.98 * zoom
 
@@ -117,6 +118,13 @@ Item {
         return Qt.vector3d(w[0], w[1], w[2]);
     }
 
+    // Коліщатко над вкладкою -- її (список, глобус), а не Пульта: інакше в кінці списку
+    // воно проскакує в Пульт і той перемикає розділ
+    MouseArea {
+        anchors.fill: parent
+        onWheel: wheel => wheel.accepted = true
+    }
+
     // ---- глобус ----
     Item {
         id: globe
@@ -125,7 +133,16 @@ Item {
         y: root.outside ? -root.origin.y : 0
         width: root.outside ? root.roomW : root.width
         height: root.outside ? Window.height : Math.min(root.width, root.height * 0.76)
-        clip: true
+        clip: !root.outside
+
+        // Планета випливає, коли відкриваєш вкладку
+        property real shown: 0
+        opacity: shown
+        scale: 0.94 + 0.06 * shown
+        Component.onCompleted: shown = 1
+        Behavior on shown {
+            NumberAnimation { duration: 600; easing.type: Easing.OutCubic }
+        }
 
         // Чиста денна Земля без хмар: міста й узбережжя видно, а жива текстура з хмарами
         // (шпалери) ховає під ними пів Європи
@@ -174,30 +191,30 @@ Item {
             onPaint: {
                 const ctx = getContext("2d");
                 ctx.clearRect(0, 0, width, height);
-                const dot = Math.max(1.4, 1.9 * root.s * Math.sqrt(root.zoom));
-                ctx.beginPath();
-                const edges = [];
+                const dot = Math.max(1.4, 1.7 * root.s * Math.sqrt(root.zoom));
+                const front = [], edges = [];
                 for (const place of places) {
                     const p = root.project(place.w);
                     if (p.z <= 0 || p.x < -dot || p.y < -dot || p.x > width + dot || p.y > height + dot)
                         continue;
-                    if (p.z > 0.3) {
-                        ctx.moveTo(p.x + dot, p.y);
-                        ctx.arc(p.x, p.y, dot, 0, 2 * Math.PI);
-                    } else {
-                        edges.push(p);
+                    (p.z > 0.3 ? front : edges).push(p);
+                }
+                // Кожна точка -- світлячок: м'яке сяйво кольору місця і світле ядро
+                const draw = (list, r) => {
+                    ctx.beginPath();
+                    for (const p of list) {
+                        ctx.moveTo(p.x + r, p.y);
+                        ctx.arc(p.x, p.y, r, 0, 2 * Math.PI);
                     }
-                }
-                ctx.fillStyle = Qt.rgba(root.accent.r * 0.5 + 0.5, root.accent.g * 0.5 + 0.5, root.accent.b * 0.5 + 0.5, 0.9);
-                ctx.fill();
+                    ctx.fill();
+                };
+                ctx.fillStyle = Qt.alpha(root.accent, 0.22);
+                draw(front, dot * 2.6);
+                ctx.fillStyle = Qt.rgba(root.accent.r * 0.3 + 0.7, root.accent.g * 0.3 + 0.7, root.accent.b * 0.3 + 0.7, 0.95);
+                draw(front, dot);
                 // Біля краю -- тьмяніше, точки ніби пірнають за обрій
-                ctx.beginPath();
-                for (const p of edges) {
-                    ctx.moveTo(p.x + dot, p.y);
-                    ctx.arc(p.x, p.y, dot, 0, 2 * Math.PI);
-                }
-                ctx.globalAlpha = 0.4;
-                ctx.fill();
+                ctx.globalAlpha = 0.35;
+                draw(edges, dot);
                 ctx.globalAlpha = 1;
 
                 // Те, що грає, -- з кільцем; вибране й під мишею -- більші

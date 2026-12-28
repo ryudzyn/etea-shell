@@ -1,8 +1,7 @@
 #version 440
 
 // Глобус для радіо: Земля, яку можна крутити в будь-який бік (довгота й широта в центрі),
-// з наближенням, справжнім сонцем (день і ніч як зараз), вогнями міст на нічному боці й
-// тонкою атмосферою по краю. Точки станцій малює QML поверх.
+// з наближенням, справжнім сонцем (день і ніч як зараз) і тонкою атмосферою по краю. Точки станцій малює QML поверх.
 
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
@@ -22,29 +21,6 @@ layout(std140, binding = 0) uniform buf {
 layout(binding = 1) uniform sampler2D surface;
 
 const float PI = 3.14159265;
-
-float hash3(vec3 p) {
-    p = fract(p * 0.1031);
-    p += dot(p, p.zyx + 31.32);
-    return fract((p.x + p.y) * p.z);
-}
-
-float noise3(vec3 p) {
-    vec3 i = floor(p), f = fract(p);
-    f = f * f * (3.0 - 2.0 * f);
-    return mix(mix(mix(hash3(i), hash3(i + vec3(1, 0, 0)), f.x), mix(hash3(i + vec3(0, 1, 0)), hash3(i + vec3(1, 1, 0)), f.x), f.y),
-               mix(mix(hash3(i + vec3(0, 0, 1)), hash3(i + vec3(1, 0, 1)), f.x), mix(hash3(i + vec3(0, 1, 1)), hash3(i + vec3(1, 1, 1)), f.x), f.y), f.z);
-}
-
-float fbm(vec3 p) {
-    float v = 0.0, a = 0.5;
-    for (int i = 0; i < 4; i++) {
-        v += a * noise3(p);
-        p = p * 2.03 + 17.1;
-        a *= 0.5;
-    }
-    return v;
-}
 
 void main() {
     vec2 px = qt_TexCoord0 * resolution;
@@ -76,14 +52,9 @@ void main() {
 
         float day = dot(w, sun);
         float light = smoothstep(-0.12, 0.2, day);
-        // Ніч не чорна: глобус для вибору міста, а не для краси
-        vec3 body = albedo * mix(0.2, 1.0, light);
-
-        // Вогні міст уночі: лише суходіл, скупчення з шуму
-        float land = smoothstep(0.02, 0.08, albedo.r + albedo.g * 0.5 - albedo.b * 1.2) * (1.0 - smoothstep(0.55, 0.75, min(albedo.r, albedo.b)));
-        float grain = pow(noise3(w * 280.0), 4.0) * 4.0 + pow(noise3(w * 70.0), 3.0) * 0.5;
-        float city = smoothstep(0.5, 0.7, fbm(w * 9.0)) * grain;
-        body += vec3(1.0, 0.70, 0.36) * land * city * (1.0 - light) * 0.5;
+        // Ніч не чорна: глобус для вибору міста, а не для краси. Трохи синя, як місячне світло;
+        // вогнів міст немає -- світяться лише точки станцій, їх не сплутати
+        vec3 body = mix(albedo * vec3(0.16, 0.19, 0.27), albedo * 1.0, light);
 
         // Об'єм: темніше до краю, підсвітка атмосферою
         body *= mix(0.72, 1.0, n.z);

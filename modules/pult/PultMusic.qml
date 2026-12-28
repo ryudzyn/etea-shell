@@ -510,7 +510,7 @@ Item {
         anchors.top: tabs.bottom
         anchors.topMargin: 22 * root.s
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: 24 * root.s
+        anchors.bottomMargin: 190 * root.s // над обрієм Пульта
         width: header.width
         active: root.tab === "radio"
         visible: active
