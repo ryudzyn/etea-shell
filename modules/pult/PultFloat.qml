@@ -16,6 +16,17 @@ PanelWindow {
 
     readonly property real s: (screen?.height ?? 1440) / 1440
     readonly property var player: Music.player
+    // Музика на екрані тягне за собою і текст пісні (як код, LyricsCode) -- коли він є
+    readonly property bool words: pin.id === "music" && Lyrics.lookup === "found"
+
+    Component.onCompleted: {
+        if (pin.id === "music")
+            Lyrics.join();
+    }
+    Component.onDestruction: {
+        if (pin.id === "music")
+            Lyrics.leave();
+    }
 
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
@@ -61,7 +72,13 @@ PanelWindow {
         y: drag.active ? drag.y : 0
 
         width: (root.pin.id === "music" ? 420 : 300) * root.s
-        height: (root.pin.id === "music" ? 120 : 150) * root.s
+        height: (root.pin.id === "music" ? (root.words ? 280 : 120) : 150) * root.s
+        Behavior on height {
+            NumberAnimation {
+                duration: 260
+                easing.type: Easing.OutCubic
+            }
+        }
         radius: 22 * root.s
         color: Qt.rgba(Theme.bg.r, Theme.bg.g, Theme.bg.b, 0.9)
         border.width: 1
@@ -190,11 +207,22 @@ PanelWindow {
             anchors.fill: parent
             visible: root.pin.id === "music"
 
+            // Текст пісні, що друкується як код -- під обкладинкою й кнопками
+            LyricsCode {
+                x: 22 * root.s
+                y: 118 * root.s
+                width: parent.width - 44 * root.s
+                height: parent.height - y - 14 * root.s
+                visible: root.words && height > 40 * root.s
+                s: root.s * 0.9
+                accent: root.pult.accent
+            }
+
             // Обкладинка кулею
             Item {
                 id: art
                 x: 16 * root.s
-                anchors.verticalCenter: parent.verticalCenter
+                y: 16 * root.s // угорі: під картою ще може бути текст пісні
                 width: 88 * root.s
                 height: width
 
