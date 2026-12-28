@@ -22,10 +22,10 @@ Item {
     property var hovered: null
 
     // Пульт високий і вузький: глобус угорі на всю ширину, місто й станції під ним
-    readonly property real side: Math.min(width, height * 0.64)
+    readonly property real side: Math.min(width, height * 0.76)
     readonly property real cx: width / 2
     readonly property real cy: side / 2
-    readonly property real radius: side / 2 * 0.9 * zoom
+    readonly property real radius: side / 2 * 0.98 * zoom
 
     // ---- геометрія, та сама, що в shaders/radio-globe.frag ----
     function world(lat, lon) {
@@ -378,7 +378,7 @@ Item {
                 required property var modelData
                 readonly property bool on: Radio.station?.url === modelData.url
                 width: list.width
-                height: 50 * root.s
+                height: 44 * root.s
                 radius: 10 * root.s
                 color: on ? Qt.alpha(root.accent, 0.2) : hover.containsMouse ? Qt.alpha(Theme.text, 0.06) : "transparent"
 
